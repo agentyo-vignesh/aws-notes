@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS &amp; DevOps Notes · Vignesh Raveendran</title>
+<meta name="description" content="Visual AWS and DevOps study notes for students by Vignesh Raveendran: VPC networking and more, with diagrams, cheat sheets, practice questions and hands-on AWS CLI labs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+.band{padding:clamp(36px,6vw,72px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.hero{background:var(--navy);color:#fff}
+.hero h1{font-size:clamp(40px,6vw,64px);margin:14px 0 16px}
+.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chips span{font:13px "JetBrains Mono",monospace;color:#bfeee8;border:1px solid #2f5e66;border-radius:99px;padding:6px 12px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:22px}
+a.topic{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic .k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}
+.topic p{margin:0;color:var(--mut);font-size:15px}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.soon{border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--mut)}
+footer{background:var(--navy);color:#c6d0e0}
+footer a{color:#f2a03d}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Student notes · AWS &amp; DevOps</div>
+ <h1>Learn cloud, one picture at a time</h1>
+ <p>Visual study notes from my classes: diagrams, cheat sheets, practice questions and hands-on AWS CLI labs you can copy and run.</p>
+ <div class="chips"><span>AWS</span><span>Networking</span><span>DevOps</span><span>CLI labs</span></div>
+ <p style="margin-top:22px;color:#8d9ab0;font-size:14px">Vignesh Raveendran · AWS &amp; DevOps trainer</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <div class="eye">Topics</div>
+ <h2 style="font-size:clamp(28px,4vw,40px);margin-top:8px">Pick a module</h2>
+ <div class="grid">
+  <a class="topic hi" href="vpc/">
+   <div class="k">Module · Networking</div>
+   <h3>AWS VPC Fundamentals</h3>
+   <p>OSI, IP addressing, CIDR, subnets, route tables, IGW, NAT, Security Groups vs NACLs, Peering, Transit Gateway, Endpoints, Site-to-Site VPN, cost and a CLI lab.</p>
+   <span class="go">Open notes →</span>
+  </a>
+  <div class="soon"><div style="font:600 13px 'JetBrains Mono',monospace;color:var(--mut)">Coming soon</div><h3 style="font-size:22px;margin:8px 0">Next module</h3><p style="margin:0;font-size:15px">New topics are added after each class. Bookmark this page.</p></div>
+ </div>
+</div></main>
+
+<footer class="band"><div class="wrap">
+ <p style="margin:0">Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="https://vikicloud.hashnode.dev/">Blog</a></p>
+</div></footer>
+</body>
+</html>
