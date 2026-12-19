@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS VPC Fundamentals</title>
+<meta name="claude:search" content="Visual study notes on AWS VPC fundamentals for cloud students: OSI model, IP addressing, CIDR, subnets, route tables, Internet Gateway, NAT Gateway, security groups vs NACLs, VPC peering, Transit Gateway, VPC endpoints, Site-to-Site VPN, cost and a hands-on AWS CLI lab. Styled like a slide deck with cards, tables, practice questions with reveal answers and copyable code blocks. A course handout or cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--tbg:light-dark(#e4f3f1,#112b2b);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c2410c,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card.hi{background:var(--peach);border-color:var(--or)}.card.tl{background:var(--tbg);border-color:var(--teal)}.card.bl{background:var(--bbg);border-color:var(--bline)}
+.card p{margin:4px 0 0;color:var(--mut);font-size:15px}.card .k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0;font-size:15px}
+.note.warn{border-color:var(--red)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px;white-space:nowrap}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tr.hl td{background:var(--peach)}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:14px 0}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}.cp:focus-visible,summary:focus-visible,.nav a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+ul.t{margin:8px 0;padding-left:20px}ul.t li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.6em;font-weight:600;color:var(--mut)}.stack td:empty{display:none}.stack tr+tr{border-top:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--navy);color:#fff}.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:34em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero svg{width:100%;height:auto}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="band hero"><div class="wrap">
+ <div>
+  <div class="eye">Cloud networking · Student module</div>
+  <h1>AWS VPC Fundamentals</h1>
+  <p>From the OSI model and IP addressing to subnets, route tables, gateways, security groups, peering, Transit Gateway, endpoints, Site-to-Site VPN — and what it all costs.</p>
+  <div class="by">Vignesh Raveendran · AWS &amp; DevOps trainer</div>
+ </div>
+ <svg viewBox="0 0 420 330" role="img" aria-label="A VPC 10.0.0.0/16 inside a region, with a public subnet 10.0.1.0/24 and a private subnet 10.0.11.0/24">
+  <rect x="4" y="4" width="412" height="322" rx="16" fill="none" stroke="#4b5b78" stroke-dasharray="6 6"/>
+  <text x="22" y="30" fill="#8d9ab0" font-family="JetBrains Mono" font-size="13">region · ap-south-1</text>
+  <rect x="30" y="46" width="360" height="262" rx="12" fill="#13233d" stroke="#f2a03d" stroke-width="2.5"/>
+  <text x="48" y="72" fill="#f2a03d" font-family="JetBrains Mono" font-size="14">vpc 10.0.0.0/16</text>
+  <rect x="50" y="86" width="320" height="96" rx="10" fill="#10303a" stroke="#3cc2b5" stroke-width="2"/>
+  <text x="66" y="108" fill="#bfeee8" font-family="JetBrains Mono" font-size="13">public 10.0.1.0/24</text>
+  <rect x="70" y="120" width="120" height="46" rx="7" fill="#1d4a52"/><text x="130" y="148" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13">ALB</text>
+  <rect x="230" y="120" width="120" height="46" rx="7" fill="#1d4a52"/><text x="290" y="148" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13">NAT Gateway</text>
+  <rect x="50" y="196" width="320" height="96" rx="10" fill="#18223d" stroke="#6f86c4" stroke-width="2"/>
+  <text x="66" y="218" fill="#c9d4f2" font-family="JetBrains Mono" font-size="13">private 10.0.11.0/24</text>
+  <rect x="70" y="230" width="120" height="46" rx="7" fill="#27345a"/><text x="130" y="258" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13">App server</text>
+  <rect x="230" y="230" width="120" height="46" rx="7" fill="#27345a"/><text x="290" y="258" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13">Database</text>
+  <rect x="250" y="0" width="100" height="26" rx="13" fill="#f2a03d"/><text x="300" y="18" text-anchor="middle" fill="#0f1d33" font-family="Inter" font-weight="700" font-size="12">Internet GW</text>
+  <path d="M300 26 V46" stroke="#f2a03d" stroke-width="2.5"/>
+ </svg>
+</div></header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+</style>
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="#osi">OSI</a><a href="#ip">IP addressing</a><a href="#cidr">CIDR</a><a href="#practice">Practice</a><a href="#vpc">VPC blocks</a><a href="#sg">SG vs NACL</a><a href="#peering">Peering</a><a href="#tgw">Transit GW</a><a href="#endpoints">Endpoints</a><a href="#vpn">Site-to-Site VPN</a><a href="#cost">Cost</a><a href="#lab">Hands-on lab</a><a href="#recap">Recap</a>
+</div></nav>
+
+<section class="band"><div class="wrap">
+ <div class="eye">Today's roadmap</div>
+ <h2>What we will cover</h2>
+ <div class="g g5">
+  <div class="card"><div class="k">Part 1</div><h3>OSI model</h3><p>The 7 layers and how data travels across a network.</p></div>
+  <div class="card"><div class="k">Part 2</div><h3>IP addressing</h3><p>Public vs private IPs and the old IP classes A–E.</p></div>
+  <div class="card"><div class="k">Part 3</div><h3>CIDR</h3><p>Reading /16, /24, /28 and calculating ranges by hand.</p></div>
+  <div class="card hi"><div class="k">Part 4</div><h3>VPC building blocks</h3><p>VPC, subnets, route tables, IGW and NAT Gateway.</p></div>
+  <div class="card"><div class="k">Part 5</div><h3>SG, NACL &amp; connecting VPCs</h3><p>Security groups vs NACLs, VPC Peering, Transit Gateway and VPC Endpoints.</p></div>
+  <div class="card"><div class="k">Part 6</div><h3>Site-to-Site VPN</h3><p>Connecting your office or data centre to the VPC.</p></div>
+  <div class="card"><div class="k">Part 7</div><h3>Cost &amp; lab</h3><p>What is free, what is billed, and a hands-on CLI build.</p></div>
+ </div>
+ <div class="note"><b>Goal:</b> by the end of this session you can design a VPC with public and private subnets — and explain every arrow in the diagram.</div>
+</div></section>
+
+<section class="band" id="osi" style="background:var(--card)"><div class="wrap">
+ <div class="eye">Part 1 · Networking foundations</div>
+ <h2>The OSI model: 7 layers of networking</h2>
+ <div class="tw"><table class="stack"><thead><tr><th>#</th><th>Layer</th><th>What it does</th><th>Examples</th><th>Where you see it in AWS</th></tr></thead><tbody>
+  <tr><td>7</td><td><b>Application</b></td><td>Services the user's apps talk to</td><td>HTTP, DNS, SSH</td><td>Application Load Balancer, Route 53</td></tr>
+  <tr><td>6</td><td><b>Presentation</b></td><td>Formats, encrypts, compresses data</td><td>TLS, JSON, JPEG</td><td>TLS certificates (ACM)</td></tr>
+  <tr><td>5</td><td><b>Session</b></td><td>Opens, manages and closes sessions</td><td>Sockets, RPC</td><td>Handled by your application</td></tr>
+  <tr class="hl"><td>4</td><td><b>Transport</b></td><td>Ports and delivery (reliable or fast)</td><td>TCP, UDP</td><td>Security group / NACL port rules, NLB</td></tr>
+  <tr class="hl"><td>3</td><td><b>Network</b></td><td>IP addressing and routing between networks</td><td>IP, ICMP</td><td><b>VPC, subnets, route tables, IGW, NAT</b></td></tr>
+  <tr><td>2</td><td><b>Data link</b></td><td>Moves frames to the next device (MAC)</td><td>Ethernet, ARP</td><td>Network interface (ENI) — managed by AWS</td></tr>
+  <tr><td>1</td><td><b>Physical</b></td><td>Bits over cables, fibre or radio</td><td>Fibre, Wi-Fi</td><td>AWS data centres — fully managed</td></tr>
+ </tbody></table></div>
+ <div class="note"><b>Memory trick (7 → 1):</b> <b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing. Highlighted rows = where VPC work happens.</div>
+
+ <h3 style="margin-top:34px">How data travels: encapsulation</h3>
+ <div class="g g5">
+  <div class="card"><div class="k">Layers 7–5</div><h3>Data</h3><p>Your message, e.g. an HTTP request for a web page.</p></div>
+  <div class="card"><div class="k">Layer 4</div><h3>Segment</h3><p>Adds source and destination <b>ports</b> (e.g. 443).</p></div>
+  <div class="card hi"><div class="k">Layer 3</div><h3>Packet</h3><p>Adds source and destination <b>IP addresses</b>.</p></div>
+  <div class="card"><div class="k">Layer 2</div><h3>Frame</h3><p>Adds <b>MAC addresses</b> for the next hop.</p></div>
+  <div class="card"><div class="k">Layer 1</div><h3>Bits</h3><p>1s and 0s sent as light or electrical signals.</p></div>
+ </div>
+ <div class="g g2" style="margin-top:14px">
+  <div class="card tl"><h3>Sender: goes down 7 → 1</h3><p>Each layer wraps the data with its own header, like putting a letter in an envelope, then in a box.</p></div>
+  <div class="card bl"><h3>Receiver: goes up 1 → 7</h3><p>Each layer removes its header and passes the rest up, until the app reads the original message.</p></div>
+ </div>
+ <div class="note">In a VPC you mostly control the <b>packet</b> (Layer 3: which IP goes where) and the <b>segment</b> (Layer 4: which ports are allowed).</div>
+</div></section>
+
+<style>
+.oct{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+.oct div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-align:center}
+.oct b{display:block;font:700 34px "JetBrains Mono",monospace}.oct small{font:13px "JetBrains Mono",monospace;color:var(--or)}
+.oct span{font-size:28px;color:var(--mut)}
+.rng .mono{font-size:22px;font-weight:600}
+</style>
+<section class="band" id="ip"><div class="wrap">
+ <div class="eye">Part 2 · IP addressing</div>
+ <h2>What is an IP address?</h2>
+ <p style="max-width:44em">A unique number that identifies a device on a network — like a postal address for computers. An IPv4 address is written as 4 numbers (octets) separated by dots.</p>
+ <div class="oct"><div><b>192</b><small>11000000</small></div><span>.</span><div><b>168</b><small>10101000</small></div><span>.</span><div><b>1</b><small>00000001</small></div><span>.</span><div><b>10</b><small>00001010</small></div></div>
+ <div class="g g3">
+  <div class="card"><div class="k">Size</div><h3>32 bits = 4 × 8 bits</h3><p>Each octet is 8 bits, so it can hold any value from 0 to 255.</p></div>
+  <div class="card"><div class="k">Total IPv4</div><h3>≈ 4.3 billion</h3><p>2³² = 4,294,967,296 addresses — not enough for every device on Earth.</p></div>
+  <div class="card"><div class="k">The future</div><h3>IPv6 = 128 bits</h3><p>Written in hex, e.g. <code>2001:db8::1</code>. AWS VPCs support IPv4 and IPv6.</p></div>
+ </div>
+
+ <h3 style="margin-top:34px">Public IP vs private IP</h3>
+ <div class="tw"><table class="stack"><thead><tr><th>Feature</th><th>Public IP</th><th>Private IP</th></tr></thead><tbody>
+  <tr><td><b>Reachable from internet?</b></td><td>Yes</td><td>No — only inside its own network</td></tr>
+  <tr><td><b>Uniqueness</b></td><td>Globally unique</td><td>Unique only within your network</td></tr>
+  <tr><td><b>Who assigns it</b></td><td>ISP or cloud provider</td><td>You / your network (DHCP)</td></tr>
+  <tr><td><b>Cost</b></td><td>Paid — AWS charges per hour</td><td>Free</td></tr>
+  <tr><td><b>Example</b></td><td><code>203.0.113.25</code></td><td><code>10.0.1.25</code></td></tr>
+  <tr><td><b>Typical use</b></td><td>Websites, load balancers</td><td>Databases, app servers, internal tools</td></tr>
+ </tbody></table></div>
+ <div class="note"><b>Analogy:</b> the public IP is your apartment building's street address; the private IP is your flat number inside. A NAT device is the security desk that forwards mail in and out.</div>
+
+ <h3 style="margin-top:34px">The 3 private IP ranges (RFC 1918)</h3>
+ <div class="g g3 rng">
+  <div class="card hi"><div class="mono">10.0.0.0/8</div><p class="mono">10.0.0.0 – 10.255.255.255</p><p>16,777,216 addresses. Most common choice for AWS VPCs.</p></div>
+  <div class="card"><div class="mono">172.16.0.0/12</div><p class="mono">172.16.0.0 – 172.31.255.255</p><p>1,048,576 addresses. AWS default VPC uses 172.31.0.0/16.</p></div>
+  <div class="card"><div class="mono">192.168.0.0/16</div><p class="mono">192.168.0.0 – 192.168.255.255</p><p>65,536 addresses. Typical in home Wi-Fi routers.</p></div>
+ </div>
+ <div class="card tl" style="margin-top:14px"><h3>How this works on an EC2 instance</h3>
+  <ul class="t"><li>Every instance <b>always</b> gets a private IP from its subnet's range.</li><li>A public IP is <b>optional</b> — an auto-assigned one changes when you stop and start the instance.</li><li>Need a public IP that never changes? Allocate an <b>Elastic IP</b> (static public IPv4).</li></ul></div>
+
+ <h3 style="margin-top:34px">IP classes (classful addressing)</h3>
+ <div class="tw"><table class="stack"><thead><tr><th>Class</th><th>First octet</th><th>Leading bits</th><th>Default mask</th><th>Networks × hosts</th><th>Used for</th></tr></thead><tbody>
+  <tr><td><b>A</b></td><td>1 – 126</td><td>0</td><td>255.0.0.0 (/8)</td><td>126 × 16,777,214</td><td>Very large networks</td></tr>
+  <tr><td><b>B</b></td><td>128 – 191</td><td>10</td><td>255.255.0.0 (/16)</td><td>16,384 × 65,534</td><td>Medium networks</td></tr>
+  <tr><td><b>C</b></td><td>192 – 223</td><td>110</td><td>255.255.255.0 (/24)</td><td>2,097,152 × 254</td><td>Small networks</td></tr>
+  <tr><td><b>D</b></td><td>224 – 239</td><td>1110</td><td>—</td><td>—</td><td>Multicast</td></tr>
+  <tr><td><b>E</b></td><td>240 – 255</td><td>1111</td><td>—</td><td>—</td><td>Experimental</td></tr>
+ </tbody></table></div>
+ <div class="g g2">
+  <div class="card"><h3>Why is 127 missing?</h3><p><code>127.0.0.1</code> is the loopback address ("localhost") — it always means "this machine".</p></div>
+  <div class="card hi"><h3>The problem with classes</h3><p>Too rigid: a company needing 300 hosts had to take a Class B (65,534) and waste the rest. CIDR fixed this.</p></div>
+ </div>
+</div></section>
+
+<style>
+.split{display:flex;border-radius:10px;overflow:hidden;margin:16px 0;font-family:"JetBrains Mono",monospace;color:#fff}
+.split div{padding:14px 18px;flex:1}.split b{font-size:26px;display:block}.split small{font:13px Inter,sans-serif;opacity:.9}
+.formula{font:600 clamp(18px,2.4vw,24px)/1.5 "JetBrains Mono",monospace;margin:10px 0}
+ol.st{margin:6px 0;padding-left:22px;font-family:"JetBrains Mono",monospace;font-size:14.5px}ol.st li{margin:4px 0}
+</style>
+<section class="band" id="cidr" style="background:var(--card)"><div class="wrap">
+ <div class="eye">Part 3 · CIDR</div>
+ <h2>CIDR: Classless Inter-Domain Routing</h2>
+ <p style="max-width:46em">CIDR writes a network as <b>IP/prefix</b>. The prefix says how many of the 32 bits are fixed for the <b>network</b>; the remaining bits are free for <b>hosts</b>.</p>
+ <div class="split"><div style="background:#d97a06"><b>10.0</b><small>Network part · first 16 bits · fixed</small></div><div style="background:#127a72"><b>.x.x</b><small>Host part · last 16 bits · free to assign</small></div></div>
+ <div class="g g3">
+  <div class="card"><h3 class="mono">/8</h3><p class="mono">mask 255.0.0.0</p><p>24 host bits → 16,777,216 IPs</p></div>
+  <div class="card hi"><h3 class="mono">/16</h3><p class="mono">mask 255.255.0.0</p><p>16 host bits → 65,536 IPs</p></div>
+  <div class="card"><h3 class="mono">/24</h3><p class="mono">mask 255.255.255.0</p><p>8 host bits → 256 IPs</p></div>
+ </div>
+ <div class="note"><b>Golden rule:</b> smaller prefix number = <b>bigger network</b>. /16 is much larger than /24.</div>
+
+ <h3 style="margin-top:34px">CIDR calculation, step by step</h3>
+ <div class="g g2">
+  <div class="card hi"><div class="k">The formula</div><div class="formula">Total IPs = 2^(32 − prefix)<br>AWS usable = Total − 5</div><p>Outside AWS, usable hosts = Total − 2 (network + broadcast).</p></div>
+  <div class="card"><div class="k">Worked example · 10.0.1.0/24</div>
+   <ol class="st"><li>Host bits = 32 − 24 = <b>8</b></li><li>Total IPs = 2⁸ = <b>256</b></li><li>First IP (network) = 10.0.1.0</li><li>Last IP (broadcast) = 10.0.1.255</li><li>Usable in AWS = 256 − 5 = <b>251</b></li></ol></div>
+ </div>
+ <div class="note"><b>Block-size shortcut:</b> 256 − last mask octet. For /26 (mask .192) → 256 − 192 = 64, so subnets start at .0, .64, .128 and .192.</div>
+
+ <h3 style="margin-top:34px">CIDR cheat sheet for AWS</h3>
+ <div class="tw"><table><thead><tr><th>Prefix</th><th>Subnet mask</th><th>Total IPs</th><th>Usable in AWS</th><th>Typical use</th></tr></thead><tbody>
+  <tr class="hl"><td><b>/16</b></td><td>255.255.0.0</td><td>65,536</td><td>65,531</td><td>Whole VPC (largest allowed)</td></tr>
+  <tr><td><b>/18</b></td><td>255.255.192.0</td><td>16,384</td><td>16,379</td><td>Very large subnet</td></tr>
+  <tr><td><b>/20</b></td><td>255.255.240.0</td><td>4,096</td><td>4,091</td><td>Default VPC subnets</td></tr>
+  <tr><td><b>/22</b></td><td>255.255.252.0</td><td>1,024</td><td>1,019</td><td>Large app tier / containers</td></tr>
+  <tr class="hl"><td><b>/24</b></td><td>255.255.255.0</td><td>256</td><td>251</td><td>Most common subnet size</td></tr>
+  <tr><td><b>/26</b></td><td>255.255.255.192</td><td>64</td><td>59</td><td>Small tier, e.g. NAT</td></tr>
+  <tr class="hl"><td><b>/28</b></td><td>255.255.255.240</td><td>16</td><td>11</td><td>Smallest subnet allowed</td></tr>
+ </tbody></table></div>
+ <div class="note warn"><b>AWS rule:</b> a VPC or subnet IPv4 block must be between <b>/16</b> and <b>/28</b>. Plan big — you cannot shrink a subnet later.</div>
+
+ <h3 style="margin-top:34px">Why 251, not 256? AWS reserves 5 IPs</h3>
+ <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+  <div class="tw" style="margin:0"><table><thead><tr><th>Subnet 10.0.1.0/24</th><th>Reserved for</th></tr></thead><tbody>
+   <tr><td class="mono">10.0.1.0</td><td>Network address</td></tr>
+   <tr><td class="mono">10.0.1.1</td><td>VPC router</td></tr>
+   <tr><td class="mono">10.0.1.2</td><td>Amazon-provided DNS</td></tr>
+   <tr><td class="mono">10.0.1.3</td><td>Reserved by AWS for future use</td></tr>
+   <tr><td class="mono">10.0.1.255</td><td>Broadcast (AWS doesn't support broadcast, but reserves it)</td></tr>
+   <tr class="hl"><td class="mono">10.0.1.4 – .254</td><td><b>251 usable addresses</b> for your resources</td></tr>
+  </tbody></table></div>
+  <div class="card tl"><h3>Remember</h3><ul class="t"><li>The <b>first 4</b> and the <b>last 1</b> IP of every subnet are reserved.</li><li>Applies to every subnet, whatever its size.</li><li>A /28 gives 16 − 5 = <b>11</b> usable IPs.</li><li>Your first EC2 instance usually gets <b>.4</b>.</li></ul></div>
+ </div>
+</div></section>
+
+<style>
+details.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+details.q summary{cursor:pointer;padding:16px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary b{font:700 15px "JetBrains Mono",monospace;color:var(--or)}
+details.q summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal);white-space:nowrap}
+details.q[open] summary::after{content:"Hide"}
+details.q div{padding:0 0 16px;color:var(--teal);font-weight:600;font-family:"JetBrains Mono",monospace;font-size:14.5px}
+</style>
+<section class="band" id="practice"><div class="wrap">
+ <div class="eye">Part 3 · Practice time</div>
+ <h2>Try these yourself</h2>
+ <div class="g g2">
+  <details class="q"><summary><b>Q1</b><span>How many IPs are in 10.0.0.0/20? How many usable in AWS?</span></summary><div>2^(32−20) = 4,096 total · 4,091 usable in AWS</div></details>
+  <details class="q"><summary><b>Q2</b><span>What is the IP range of 192.168.10.64/26?</span></summary><div>Block of 64 → 192.168.10.64 to 192.168.10.127</div></details>
+  <details class="q"><summary><b>Q3</b><span>Is 172.20.5.4 a public or private IP?</span></summary><div>Private — it falls inside 172.16.0.0/12 (172.16 – 172.31)</div></details>
+  <details class="q"><summary><b>Q4</b><span>Which class is 150.10.2.1, and what is its default mask?</span></summary><div>Class B (128 – 191) · default mask 255.255.0.0 (/16)</div></details>
+ </div>
+ <p style="margin-top:22px">Check yourself on Ubuntu with <code>ipcalc</code>:</p>
+<pre><code><span class="c"># Install ipcalc and calculate a range</span>
+sudo apt install -y ipcalc
+ipcalc 192.168.10.64/26</code></pre>
+</div></section>
+
+<style>
+.quote{background:var(--navy);color:#fff}.quote p{font:600 clamp(24px,3.6vw,38px)/1.25 "Space Grotesk",sans-serif;max-width:24em;margin:10px 0 0}
+.rt td:first-child,.rt td:last-child{font-family:"JetBrains Mono",monospace}
+.flow{counter-reset:s;list-style:none;padding:0;margin:8px 0}.flow li{counter-increment:s;display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.flow li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--or);color:#fff;font:700 13px/26px Inter,sans-serif;text-align:center}
+.need{counter-reset:n;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:14px}
+.need div{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px}
+.need div::before{content:counter(n);display:block;font:700 22px "Space Grotesk",sans-serif;color:var(--or)}
+</style>
+<section class="band quote"><div class="wrap"><div class="eye">Part 4 · VPC building blocks</div><p>A VPC is your own private, isolated network inside AWS — you choose the IP range, the subnets, the routes and who gets in or out.</p></div></section>
+
+<section class="band" id="vpc"><div class="wrap">
+ <h2>What is a VPC (Virtual Private Cloud)?</h2>
+ <p style="max-width:46em">A logically isolated section of the AWS cloud where you launch resources — EC2, RDS, Lambda, load balancers — in a virtual network that you define and control.</p>
+ <div class="g g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+  <div class="card"><div class="k">Isolated</div><h3>Your network only</h3><p>Other customers' traffic cannot see or reach your VPC.</p></div>
+  <div class="card"><div class="k">Regional</div><h3>Spans one region</h3><p>A VPC covers all Availability Zones in its region.</p></div>
+  <div class="card hi"><div class="k">Your IP plan</div><h3>You pick the CIDR</h3><p>Any block from /16 to /28, e.g. 10.0.0.0/16.</p></div>
+  <div class="card"><div class="k">Ready to use</div><h3>Default VPC</h3><p>Every region has one (172.31.0.0/16) for quick starts.</p></div>
+ </div>
+ <div class="note"><b>Analogy:</b> AWS is a huge city. Your VPC is a private gated campus — subnets are the buildings, route tables are the roads and signboards, and the IGW and NAT are the gates.</div>
+
+ <h3 style="margin-top:34px">Why do we need a VPC?</h3>
+ <div class="g g3">
+  <div class="card"><h3>Security &amp; isolation</h3><p>Keep databases and internal apps completely off the internet.</p></div>
+  <div class="card"><h3>Control over IPs</h3><p>Design your own address plan so networks never clash.</p></div>
+  <div class="card"><h3>Public &amp; private tiers</h3><p>Web servers face users; app and DB servers stay hidden.</p></div>
+  <div class="card"><h3>Traffic filtering</h3><p>Security groups and network ACLs decide who can talk to what.</p></div>
+  <div class="card hi"><h3>Hybrid connectivity</h3><p>Connect to your office or data centre with VPN or Direct Connect — see Part 6.</p></div>
+  <div class="card"><h3>Compliance</h3><p>Network isolation helps meet standards like PCI DSS, HIPAA and SOC 2.</p></div>
+ </div>
+ <div class="note">Fun fact: you can't run EC2 without a VPC anymore — the old "EC2-Classic" network was fully retired in 2023.</div>
+
+ <h3 style="margin-top:34px">Subnets: slicing the VPC into smaller networks</h3>
+ <p style="max-width:46em">A subnet is a range of IPs carved out of the VPC's CIDR — e.g. 10.0.1.0/24 from 10.0.0.0/16. Every resource you launch lives in exactly one subnet.</p>
+ <div class="g g2">
+  <div class="card tl"><h3>Public subnet</h3><ul class="t"><li>Its route table has <code>0.0.0.0/0 → IGW</code></li><li>Resources can have public IPs</li><li>For: load balancers, NAT Gateway</li></ul></div>
+  <div class="card bl"><h3>Private subnet</h3><ul class="t"><li>No route to the IGW</li><li>Outbound internet only through a NAT Gateway</li><li>For: app servers, databases, caches, internal services</li></ul></div>
+ </div>
+ <div class="g g3" style="margin-top:14px">
+  <div class="card"><div class="k">Rule 1</div><p>One subnet = one Availability Zone. It can't span AZs.</p></div>
+  <div class="card"><div class="k">Rule 2</div><p>Subnets in a VPC can't overlap each other.</p></div>
+  <div class="card"><div class="k">Rule 3</div><p>Size between /16 and /28, minus 5 reserved IPs.</p></div>
+ </div>
+
+ <h3 style="margin-top:34px">Route tables: the GPS of your VPC</h3>
+ <div class="g g2">
+  <div class="tw rt" style="margin:0"><table><thead><tr><th>Public route table</th><th>Target</th></tr></thead><tbody><tr><td>10.0.0.0/16</td><td>local</td></tr><tr class="hl"><td>0.0.0.0/0</td><td>igw-0a1b2c3d</td></tr></tbody></table></div>
+  <div class="tw rt" style="margin:0"><table><thead><tr><th>Private route table</th><th>Target</th></tr></thead><tbody><tr><td>10.0.0.0/16</td><td>local</td></tr><tr class="hl"><td>0.0.0.0/0</td><td>nat-0e4f5a6b</td></tr></tbody></table></div>
+ </div>
+ <div class="g g3" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+  <div class="card"><div class="k">What</div><p>A set of rules (routes) that decide where network traffic is sent.</p></div>
+  <div class="card"><div class="k">Local route</div><p>Added automatically so all subnets talk to each other. Can't be deleted.</p></div>
+  <div class="card"><div class="k">Association</div><p>Each subnet uses exactly one route table; the main one by default.</p></div>
+  <div class="card"><div class="k">Longest match</div><p>The most specific route wins: /24 beats /16 beats /0.</p></div>
+ </div>
+
+ <h3 style="margin-top:34px">Internet Gateway (IGW): the VPC's front door</h3>
+ <div class="g g2">
+  <div class="card"><div class="k">What it is</div><p>A managed component you attach to a VPC so resources in public subnets can send traffic to, and receive traffic from, the internet — in both directions. It also translates each instance's public IP to its private IP (1:1 NAT).</p></div>
+  <div class="card hi"><div class="k">Key facts</div><ul class="t"><li>Only <b>one IGW per VPC</b></li><li>Horizontally scaled, redundant, highly available</li><li>No bandwidth limit to manage</li><li><b>Free</b> — you pay only for data transfer</li></ul></div>
+ </div>
+ <p style="margin:18px 0 0;font-weight:600">4 things needed for an instance to reach the internet</p>
+ <div class="need"><div>IGW created and attached to the VPC</div><div>Route 0.0.0.0/0 → IGW in the subnet's route table</div><div>Instance has a public IP or Elastic IP</div><div>Security group and NACL allow the traffic</div></div>
+
+ <h3 style="margin-top:34px">NAT Gateway: outbound-only internet</h3>
+ <div class="g g2">
+  <div class="card"><div class="k">What it is</div><p>A managed service that lets instances in private subnets reach the internet — for OS updates, package installs or third-party APIs — while blocking any connection started from the internet. It replaces the private source IP with its own Elastic IP.</p></div>
+  <div class="card hi"><div class="k">Key facts</div><ul class="t"><li>Lives in a public subnet, in one AZ</li><li>Public NAT needs an Elastic IP</li><li><b>Create one per AZ</b> for high availability</li><li>Fully managed; scales up to 100 Gbps</li><li><b>Paid</b> — per hour and per GB processed</li></ul></div>
+ </div>
+ <div class="note warn"><b>Hidden single point of failure:</b> one NAT Gateway for two AZs looks highly available on the diagram, but if that AZ goes down, every private subnet loses outbound access. In production, one NAT per AZ.</div>
+ <div class="g g3">
+  <div class="card tl"><h3>Public NAT</h3><p>Default type. Private subnets → internet via the IGW.</p></div>
+  <div class="card bl"><h3>Private NAT</h3><p>No internet. Connects to other VPCs or on-premises networks.</p></div>
+  <div class="card"><h3>NAT instance</h3><p>Legacy do-it-yourself EC2. Cheaper, but you manage and patch it.</p></div>
+ </div>
+
+ <h3 style="margin-top:34px">Internet Gateway vs NAT Gateway</h3>
+ <div class="tw"><table class="stack"><thead><tr><th>Feature</th><th>Internet Gateway</th><th>NAT Gateway</th></tr></thead><tbody>
+  <tr><td><b>Traffic direction</b></td><td>Two-way: inbound and outbound</td><td>Outbound only — no inbound-initiated connections</td></tr>
+  <tr><td><b>Used by</b></td><td>Public subnets</td><td>Private subnets</td></tr>
+  <tr><td><b>Where it lives</b></td><td>Attached to the VPC</td><td>Inside a public subnet (one AZ)</td></tr>
+  <tr><td><b>Instance needs public IP?</b></td><td>Yes</td><td>No — uses the NAT's Elastic IP</td></tr>
+  <tr><td><b>How many</b></td><td>1 per VPC</td><td>1 per AZ recommended</td></tr>
+  <tr><td><b>Cost</b></td><td>Free</td><td>Per hour + per GB processed</td></tr>
+ </tbody></table></div>
+ <div class="note">They work together: private instance → NAT Gateway (public subnet) → Internet Gateway → internet.</div>
+
+ <h3 style="margin-top:34px">Follow the packet: two traffic flows</h3>
+ <div class="g g2">
+  <div class="card tl"><h3>Inbound: user → web server (public)</h3><ol class="flow"><li>DNS gives the user the web server's public IP.</li><li>The request arrives at the VPC's Internet Gateway.</li><li>IGW translates public IP → private IP 10.0.1.10.</li><li>The local route delivers it; the security group allows port 443.</li><li>The reply leaves via 0.0.0.0/0 → IGW.</li></ol></div>
+  <div class="card bl"><h3>Outbound: app server (private) → internet</h3><ol class="flow"><li>App server 10.0.11.20 runs a package update.</li><li>Private route table: 0.0.0.0/0 → NAT.</li><li>NAT swaps the source IP for its Elastic IP.</li><li>Public route table sends it to the IGW → internet.</li><li>Replies come back through the NAT. Nobody outside can start a connection.</li></ol></div>
+ </div>
+ <div class="note"><b>Key idea:</b> the public web server can be reached from outside. The private app server can reach out, but nobody outside can reach in.</div>
+</div></section>
+
+<style>
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.mesh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:16px 0}
+.mesh figure{margin:0;background:var(--navy);border-radius:14px;padding:14px;color:#c6d0e0}
+.mesh svg{width:100%;height:auto;display:block}.mesh figcaption{font-size:14px;margin-top:8px;text-align:center}
+</style>
+<section class="band quote"><div class="wrap"><div class="eye">Part 5 · Security &amp; connecting VPCs</div><p>Security groups and NACLs decide who gets in. Peering, Transit Gateway and endpoints decide how VPCs and AWS services talk — privately.</p></div></section>
+
+<section class="band" id="sg"><div class="wrap">
+ <h2>Security Groups vs Network ACLs</h2>
+ <p style="max-width:46em">Two firewalls, at two different levels. A packet going to an instance passes the subnet's <b>NACL</b> first, then the instance's <b>security group</b>.</p>
+ <div class="vs">
+  <div class="card tl"><div class="k">Instance level</div><h3>Security group (SG)</h3><ul class="t"><li>Attached to an ENI / instance</li><li><b>Stateful</b>: if inbound is allowed, the reply goes out automatically</li><li><b>Allow rules only</b> — no deny</li><li>All rules are evaluated together</li><li>New SG: all inbound denied, all outbound allowed</li><li>Can reference another SG as the source, e.g. "allow 5432 from app-sg"</li></ul></div>
+  <div class="card bl"><div class="k">Subnet level</div><h3>Network ACL (NACL)</h3><ul class="t"><li>Attached to a subnet; one NACL per subnet</li><li><b>Stateless</b>: return traffic needs its own rule</li><li><b>Allow and deny</b> rules</li><li>Numbered rules, lowest number wins, first match stops</li><li>Default NACL allows all; a new custom NACL denies all</li><li>Best for blocking a bad IP range for a whole subnet</li></ul></div>
+ </div>
+ <div class="tw"><table class="stack"><thead><tr><th>Feature</th><th>Security group</th><th>Network ACL</th></tr></thead><tbody>
+  <tr><td><b>Applies to</b></td><td>Instance / ENI</td><td>Subnet</td></tr>
+  <tr><td><b>State</b></td><td>Stateful</td><td>Stateless</td></tr>
+  <tr><td><b>Rule types</b></td><td>Allow only</td><td>Allow and deny</td></tr>
+  <tr><td><b>Evaluation</b></td><td>All rules together</td><td>In number order, first match</td></tr>
+  <tr><td><b>Return traffic</b></td><td>Allowed automatically</td><td>Must allow ephemeral ports 1024–65535</td></tr>
+  <tr><td><b>Typical use</b></td><td>Main firewall for every app</td><td>Extra guard rail, block IP ranges</td></tr>
+ </tbody></table></div>
+ <div class="note warn"><b>Classic NACL mistake:</b> you allow inbound 443 on a custom NACL but forget outbound <b>1024–65535</b>. Because NACLs are stateless, the replies are dropped and the site "hangs". Security groups never have this problem.</div>
+ <div class="g g3">
+  <div class="card"><div class="k">Web tier SG</div><p>Inbound 443 from 0.0.0.0/0 (or only from CloudFront's prefix list).</p></div>
+  <div class="card hi"><div class="k">App tier SG</div><p>Inbound 8080 <b>from web-sg</b> only — not from an IP range.</p></div>
+  <div class="card"><div class="k">DB tier SG</div><p>Inbound 5432 <b>from app-sg</b> only. Nothing from the internet.</p></div>
+ </div>
+<pre><code><span class="c"># App SG allows 8080 only from the web SG (SG chaining)</span>
+APP_SG=$(aws ec2 create-security-group --group-name app-sg \
+  --description "App tier" --vpc-id $VPC_ID --query 'GroupId' --output text)
+aws ec2 authorize-security-group-ingress --group-id $APP_SG \
+  --protocol tcp --port 8080 --source-group $WEB_SG
+
+<span class="c"># NACL: block one bad IP range for the whole subnet (rule 90 runs before 100)</span>
+aws ec2 create-network-acl-entry --network-acl-id $NACL_ID --ingress \
+  --rule-number 90 --protocol -1 --cidr-block 198.51.100.0/24 --rule-action deny</code></pre>
+</div></section>
+
+<section class="band" id="peering" style="background:var(--card)"><div class="wrap">
+ <div class="eye">Part 5 · Connecting VPCs</div>
+ <h2>VPC Peering: a private link between two VPCs</h2>
+ <p style="max-width:46em">A one-to-one connection that lets two VPCs talk using private IPs, as if they were one network. Works across accounts and across regions. Traffic stays on the AWS backbone.</p>
+ <div class="g g3">
+  <div class="card hi"><div class="k">Rule 1</div><h3>No overlapping CIDRs</h3><p>10.0.0.0/16 can peer with 10.1.0.0/16, but not with another 10.0.0.0/16.</p></div>
+  <div class="card"><div class="k">Rule 2</div><h3>Not transitive</h3><p>A↔B and B↔C does <b>not</b> mean A can reach C. You need a separate A↔C peering.</p></div>
+  <div class="card"><div class="k">Rule 3</div><h3>No edge-to-edge routing</h3><p>A can't use B's Internet Gateway, NAT Gateway or VPN connection.</p></div>
+ </div>
+ <div class="g g2" style="margin-top:14px">
+  <div class="card tl"><h3>How to set it up</h3><ol class="flow"><li>VPC A sends a peering request to VPC B.</li><li>VPC B's owner accepts it.</li><li>Add a route in <b>both</b> VPCs' route tables to the other's CIDR via pcx-….</li><li>Allow the other VPC's CIDR (or SG, same region) in security groups.</li></ol></div>
+  <div class="card"><h3>Cost</h3><p>No hourly charge for the peering itself. You pay normal data transfer: free inside the same AZ, charged across AZs and across regions.</p><p>Great for a few VPCs. With many VPCs the number of links explodes: 10 VPCs fully meshed = 45 peerings.</p></div>
+ </div>
+<pre><code><span class="c"># Request, accept, then route both ways</span>
+PCX_ID=$(aws ec2 create-vpc-peering-connection --vpc-id $VPC_A --peer-vpc-id $VPC_B \
+  --query 'VpcPeeringConnection.VpcPeeringConnectionId' --output text)
+aws ec2 accept-vpc-peering-connection --vpc-peering-connection-id $PCX_ID
+
+aws ec2 create-route --route-table-id $RT_A --destination-cidr-block 10.1.0.0/16 \
+  --vpc-peering-connection-id $PCX_ID
+aws ec2 create-route --route-table-id $RT_B --destination-cidr-block 10.0.0.0/16 \
+  --vpc-peering-connection-id $PCX_ID</code></pre>
+</div></section>
+
+<section class="band" id="tgw"><div class="wrap">
+ <div class="eye">Part 5 · Connecting VPCs</div>
+ <h2>Transit Gateway: one hub for many VPCs</h2>
+ <p style="max-width:46em">A regional router you attach VPCs, VPN connections and Direct Connect to. Every network connects <b>once</b> to the hub, and the hub routes between them — and unlike peering, it <b>is transitive</b>.</p>
+ <div class="mesh">
+  <figure><svg viewBox="0 0 260 180" role="img" aria-label="Five VPCs fully meshed with ten peering links">
+   <g stroke="#6f86c4" stroke-width="1.6"><path d="M130 22 L232 92 M130 22 L196 160 M130 22 L64 160 M130 22 L28 92 M232 92 L196 160 M232 92 L64 160 M232 92 L28 92 M196 160 L64 160 M196 160 L28 92 M64 160 L28 92"/></g>
+   <g fill="#27345a" stroke="#c9d4f2" stroke-width="1.5"><circle cx="130" cy="22" r="16"/><circle cx="232" cy="92" r="16"/><circle cx="196" cy="160" r="16"/><circle cx="64" cy="160" r="16"/><circle cx="28" cy="92" r="16"/></g>
+   <g fill="#fff" font-family="Inter" font-size="10" text-anchor="middle"><text x="130" y="26">VPC</text><text x="232" y="96">VPC</text><text x="196" y="164">VPC</text><text x="64" y="164">VPC</text><text x="28" y="96">VPC</text></g>
+  </svg><figcaption>VPC Peering · 5 VPCs = 10 links to manage</figcaption></figure>
+  <figure><svg viewBox="0 0 260 180" role="img" aria-label="Five VPCs and an on-prem VPN all connected to one Transit Gateway in the middle">
+   <g stroke="#3cc2b5" stroke-width="2.4"><path d="M130 92 L130 22 M130 92 L232 70 M130 92 L210 160 M130 92 L50 160 M130 92 L28 70"/></g>
+   <rect x="98" y="72" width="64" height="40" rx="9" fill="#f2a03d"/><text x="130" y="97" text-anchor="middle" font-family="Inter" font-weight="700" font-size="12" fill="#0f1d33">TGW</text>
+   <g fill="#27345a" stroke="#c9d4f2" stroke-width="1.5"><circle cx="130" cy="22" r="16"/><circle cx="232" cy="70" r="16"/><circle cx="210" cy="160" r="16"/><circle cx="28" cy="70" r="16"/></g>
+   <rect x="26" y="146" width="48" height="28" rx="6" fill="#18223d" stroke="#6f86c4"/>
+   <g fill="#fff" font-family="Inter" font-size="10" text-anchor="middle"><text x="130" y="26">VPC</text><text x="232" y="74">VPC</text><text x="210" y="164">VPC</text><text x="28" y="74">VPC</text><text x="50" y="164">VPN</text></g>
+  </svg><figcaption>Transit Gateway · each network connects once</figcaption></figure>
+ </div>
+ <div class="g g3">
+  <div class="card"><div class="k">Attachments</div><p>VPCs, Site-to-Site VPN, Direct Connect gateway, and peering to a TGW in another region.</p></div>
+  <div class="card hi"><div class="k">TGW route tables</div><p>Segment traffic: e.g. prod and dev VPCs both reach shared services, but never each other.</p></div>
+  <div class="card"><div class="k">Multi-account</div><p>Share one TGW across your AWS Organization with Resource Access Manager (RAM).</p></div>
+ </div>
+ <div class="tw"><table class="stack"><thead><tr><th>Feature</th><th>VPC Peering</th><th>Transit Gateway</th></tr></thead><tbody>
+  <tr><td><b>Topology</b></td><td>One-to-one links (mesh)</td><td>Hub and spoke</td></tr>
+  <tr><td><b>Transitive routing</b></td><td>No</td><td>Yes</td></tr>
+  <tr><td><b>Connects VPN / Direct Connect</b></td><td>No</td><td>Yes</td></tr>
+  <tr><td><b>Hourly cost</b></td><td>None</td><td>Per attachment per hour</td></tr>
+  <tr><td><b>Data cost</b></td><td>Data transfer only</td><td>Data processing per GB, plus transfer</td></tr>
+  <tr><td><b>Best for</b></td><td>2–3 VPCs, lowest cost</td><td>Many VPCs, accounts, hybrid networks</td></tr>
+ </tbody></table></div>
+<pre><code><span class="c"># Create a Transit Gateway and attach a VPC (one subnet per AZ)</span>
+TGW_ID=$(aws ec2 create-transit-gateway --description "lab-tgw" \
+  --options AmazonSideAsn=64513 --query 'TransitGateway.TransitGatewayId' --output text)
+<span class="c"># Wait until the TGW is available (takes a few minutes)</span>
+until [ "$(aws ec2 describe-transit-gateways --transit-gateway-ids $TGW_ID \
+  --query 'TransitGateways[0].State' --output text)" = "available" ]; do sleep 15; done
+
+aws ec2 create-transit-gateway-vpc-attachment --transit-gateway-id $TGW_ID \
+  --vpc-id $VPC_ID --subnet-ids $PRIV_SUBNET
+
+<span class="c"># Send traffic for the other VPCs to the TGW</span>
+aws ec2 create-route --route-table-id $PRIV_RT --destination-cidr-block 10.0.0.0/8 \
+  --transit-gateway-id $TGW_ID</code></pre>
+</div></section>
+
+<section class="band" id="endpoints" style="background:var(--card)"><div class="wrap">
+ <div class="eye">Part 5 · Private access to AWS services</div>
+ <h2>VPC Endpoints: reach AWS services without the internet</h2>
+ <p style="max-width:46em">Without an endpoint, a private instance calling S3 or Secrets Manager goes out through the <b>NAT Gateway</b> to the service's public address — you pay NAT data charges and traffic leaves your network. An endpoint gives a private path instead.</p>
+ <div class="vs">
+  <div class="card hi"><div class="k">Free</div><h3>Gateway endpoint</h3><ul class="t"><li>Only <b>S3</b> and <b>DynamoDB</b></li><li>Added as a route in your route table (a prefix list)</li><li>No ENI, no hourly charge, no data charge</li><li>Always create one for S3 in every VPC</li></ul></div>
+  <div class="card tl"><div class="k">Paid · PrivateLink</div><h3>Interface endpoint</h3><ul class="t"><li>Most AWS services: Secrets Manager, SSM, ECR, CloudWatch Logs, STS, Bedrock…</li><li>Creates an <b>ENI with a private IP</b> in your subnet</li><li>Private DNS makes the normal service name resolve to it</li><li>Billed per hour per AZ, plus per GB</li></ul></div>
+ </div>
+ <div class="g g3" style="margin-top:14px">
+  <div class="card"><div class="k">Cost saving</div><p>Heavy S3 or ECR traffic through NAT adds up quietly. Endpoints take it off the NAT bill.</p></div>
+  <div class="card"><div class="k">Security</div><p>Lock an S3 bucket so it only accepts requests from your endpoint, using the <code>aws:SourceVpce</code> condition in the bucket policy.</p></div>
+  <div class="card"><div class="k">Fully private subnets</div><p>With SSM, EC2 Messages and SSM Messages endpoints, Session Manager works with <b>no NAT at all</b>.</p></div>
+ </div>
+ <div class="note"><b>Endpoint policies</b> can limit what goes through an endpoint, e.g. only your own buckets — so a compromised instance can't copy data to someone else's bucket.</div>
+<pre><code><span class="c"># Gateway endpoint for S3 (free): adds a route to the private route table</span>
+aws ec2 create-vpc-endpoint --vpc-id $VPC_ID --vpc-endpoint-type Gateway \
+  --service-name com.amazonaws.ap-south-1.s3 --route-table-ids $PRIV_RT
+
+<span class="c"># Interface endpoint for Secrets Manager (paid): ENI in the private subnet</span>
+aws ec2 create-vpc-endpoint --vpc-id $VPC_ID --vpc-endpoint-type Interface \
+  --service-name com.amazonaws.ap-south-1.secretsmanager \
+  --subnet-ids $PRIV_SUBNET --security-group-ids $APP_SG --private-dns-enabled
+
+<span class="c"># Remove after the lab: interface endpoints bill every hour</span>
+aws ec2 describe-vpc-endpoints --filters Name=vpc-id,Values=$VPC_ID \
+  --query 'VpcEndpoints[].[VpcEndpointId,VpcEndpointType,ServiceName]' --output table</code></pre>
+</div></section>
+
+<style>
+.vpnd{background:var(--navy);border-radius:14px;padding:14px;margin:16px 0}.vpnd svg{width:100%;height:auto;display:block}
+</style>
+<section class="band quote"><div class="wrap"><div class="eye">Part 6 · Hybrid connectivity</div><p>A Site-to-Site VPN is a private, locked tunnel between your office and your VPC — built over the public internet, but nobody else can see inside.</p></div></section>
+
+<section class="band" id="vpn" style="background:var(--card)"><div class="wrap">
+ <h2>Site-to-Site VPN: connect your office or data centre</h2>
+ <p style="max-width:46em">Many companies need their <b>office or on-premises data centre</b> to talk to the VPC privately — an on-prem database replicating to RDS, or office users reaching an internal app. That's <b>hybrid connectivity</b>, and the quickest way to get it is <b>AWS Site-to-Site VPN</b>: an encrypted IPsec tunnel over the internet.</p>
+ <div class="vpnd"><svg viewBox="0 0 760 250" role="img" aria-label="On-premises network 192.168.0.0/16 with a customer gateway device, connected by two IPsec tunnels in two AZs to a Virtual Private Gateway attached to VPC 10.0.0.0/16">
+  <rect x="10" y="30" width="220" height="190" rx="12" fill="#1a2742" stroke="#6f86c4" stroke-width="2"/>
+  <text x="28" y="56" fill="#c9d4f2" font-family="JetBrains Mono" font-size="13">on-prem 192.168.0.0/16</text>
+  <rect x="30" y="76" width="80" height="40" rx="7" fill="#27345a"/><text x="70" y="101" text-anchor="middle" fill="#fff" font-family="Inter" font-size="12">Servers</text>
+  <rect x="120" y="130" width="96" height="66" rx="8" fill="#f2a03d"/><text x="168" y="157" text-anchor="middle" fill="#0f1d33" font-family="Inter" font-weight="700" font-size="12">Customer</text><text x="168" y="174" text-anchor="middle" fill="#0f1d33" font-family="Inter" font-weight="700" font-size="12">gateway</text><text x="168" y="189" text-anchor="middle" fill="#0f1d33" font-family="Inter" font-size="10">device</text>
+  <path d="M110 96 L150 130" stroke="#6f86c4" stroke-width="2"/>
+  <path d="M216 148 C330 100 430 100 530 116" stroke="#3cc2b5" stroke-width="5" fill="none"/>
+  <path d="M216 178 C330 210 430 210 530 176" stroke="#3cc2b5" stroke-width="5" fill="none"/>
+  <text x="375" y="92" text-anchor="middle" fill="#bfeee8" font-family="JetBrains Mono" font-size="13">Tunnel 1 · AZ-a</text>
+  <text x="375" y="232" text-anchor="middle" fill="#bfeee8" font-family="JetBrains Mono" font-size="13">Tunnel 2 · AZ-b</text>
+  <text x="375" y="152" text-anchor="middle" fill="#8d9ab0" font-family="Inter" font-size="12">IPsec over the internet</text>
+  <rect x="530" y="30" width="220" height="190" rx="12" fill="#13233d" stroke="#f2a03d" stroke-width="2"/>
+  <text x="548" y="56" fill="#f2a03d" font-family="JetBrains Mono" font-size="13">vpc 10.0.0.0/16</text>
+  <rect x="540" y="104" width="100" height="86" rx="8" fill="#10303a" stroke="#3cc2b5" stroke-width="2"/><text x="590" y="140" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="700" font-size="12">Virtual</text><text x="590" y="156" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="700" font-size="12">private GW</text><text x="590" y="174" text-anchor="middle" fill="#bfeee8" font-family="Inter" font-size="10">(VGW)</text>
+  <rect x="656" y="104" width="84" height="86" rx="8" fill="#27345a"/><text x="698" y="140" text-anchor="middle" fill="#fff" font-family="Inter" font-size="12">Private</text><text x="698" y="156" text-anchor="middle" fill="#fff" font-family="Inter" font-size="12">subnets</text>
+ </svg></div>
+
+ <h3 style="margin-top:28px">Site-to-Site VPN vs Client VPN</h3>
+ <div class="tw"><table class="stack"><thead><tr><th>Feature</th><th>Site-to-Site VPN</th><th>Client VPN</th></tr></thead><tbody>
+  <tr><td><b>Connects</b></td><td>A whole network (office / data centre) to a VPC</td><td>One user's laptop to a VPC</td></tr>
+  <tr><td><b>Set up by</b></td><td>Network team, on a router or firewall</td><td>Each user, with an OpenVPN-based client</td></tr>
+  <tr><td><b>Protocol</b></td><td>IPsec</td><td>TLS (OpenVPN)</td></tr>
+  <tr><td><b>Typical use</b></td><td>Hybrid cloud, DR, data migration</td><td>Remote employees, developers at home</td></tr>
+ </tbody></table></div>
+
+ <h3 style="margin-top:34px">The building blocks</h3>
+ <div class="g g3">
+  <div class="card"><div class="k">On-prem</div><h3>Customer gateway device</h3><p>The real router or firewall in your office: Cisco, Fortinet, Palo Alto, pfSense, strongSwan…</p></div>
+  <div class="card hi"><div class="k">AWS resource</div><h3>Customer gateway (CGW)</h3><p>An AWS record that <b>describes</b> your device: its public IP and BGP ASN. Just metadata, not a device.</p></div>
+  <div class="card"><div class="k">AWS side</div><h3>Virtual private gateway (VGW)</h3><p>The VPN endpoint on AWS, attached to <b>one VPC</b>.</p></div>
+  <div class="card"><div class="k">AWS side</div><h3>Transit Gateway (TGW)</h3><p>Use instead of VGW when <b>many VPCs</b> share the same VPN. A regional hub.</p></div>
+  <div class="card tl"><div class="k">Between</div><h3>VPN connection</h3><p>The link between CGW and VGW/TGW. Every connection = <b>2 IPsec tunnels</b>.</p></div>
+  <div class="card bl"><div class="k">Between</div><h3>Tunnels</h3><p>Two encrypted paths, ending in <b>different AZs</b> on the AWS side.</p></div>
+ </div>
+
+ <h3 style="margin-top:34px">How it works, step by step</h3>
+ <div class="card"><ol class="flow">
+  <li><b>IKE (phase 1):</b>&nbsp;the two gateways authenticate each other and agree on encryption settings. AWS supports IKEv1 and IKEv2 — prefer IKEv2.</li>
+  <li><b>IPsec (phase 2):</b>&nbsp;they build the encrypted tunnel (AES-256, SHA-2, Perfect Forward Secrecy).</li>
+  <li><b>Routing:</b>&nbsp;each side learns which networks live on the other side, by static routes or BGP.</li>
+  <li><b>Traffic:</b>&nbsp;a private server sends to 192.168.10.5 → route table says 192.168.0.0/16 → VGW → encrypted through the tunnel → decrypted by the office router → delivered.</li>
+ </ol></div>
+
+ <h3 style="margin-top:34px">Static routing vs dynamic routing (BGP)</h3>
+ <div class="tw"><table class="stack"><thead><tr><th>Feature</th><th>Static</th><th>Dynamic (BGP)</th></tr></thead><tbody>
+  <tr><td><b>How routes are learned</b></td><td>You type the on-prem CIDRs manually</td><td>Routers exchange routes automatically</td></tr>
+  <tr><td><b>Failover between tunnels</b></td><td>Slower, relies on tunnel status</td><td>Automatic and fast</td></tr>
+  <tr><td><b>Device requirement</b></td><td>Any IPsec device</td><td>Device must support BGP</td></tr>
+  <tr><td><b>Best for</b></td><td>Labs, small offices</td><td>Production</td></tr>
+ </tbody></table></div>
+ <div class="note"><b>BGP basics:</b> BGP is how routers announce "I can reach these networks". Each side needs an <b>ASN</b> (Autonomous System Number). Use a private ASN between 64512 and 65534; AWS's default side ASN is 64512.</div>
+
+ <h3 style="margin-top:34px">Route propagation: don't forget this</h3>
+ <div class="g g2">
+  <div class="tw rt" style="margin:0"><table><thead><tr><th>Private route table</th><th>Target</th></tr></thead><tbody><tr><td>10.0.0.0/16</td><td>local</td></tr><tr><td>0.0.0.0/0</td><td>nat-0e4f5a6b</td></tr><tr class="hl"><td>192.168.0.0/16</td><td>vgw-0123abcd</td></tr></tbody></table></div>
+  <div class="card"><p style="margin:0;color:var(--ink)">Creating the VPN isn't enough. Your <b>subnet route tables</b> must send on-prem traffic to the VGW: add the route by hand, or turn on <b>route propagation</b> so routes learned over the VPN appear automatically (highlighted row).</p><p>Also allow the on-prem CIDR in the <b>security group</b>, or the tunnel will be UP but nothing will connect.</p></div>
+ </div>
+
+ <h3 style="margin-top:34px">High availability: 2 tunnels are not the full story</h3>
+ <div class="g g3">
+  <div class="card"><div class="k">Basic</div><h3>1 device · 2 tunnels</h3><p>AWS maintains tunnels one at a time, so always configure <b>both</b>. Configuring only one is the most common mistake.</p></div>
+  <div class="card hi"><div class="k">Production</div><h3>2 devices · 2 ISPs · 4 tunnels</h3><p>Both tunnels end on the same office router, so a router or ISP failure drops both. Add a second device on a second ISP, with BGP for failover.</p></div>
+  <div class="card tl"><div class="k">Mission-critical</div><h3>Direct Connect + VPN</h3><p>A dedicated Direct Connect line as primary, Site-to-Site VPN as the backup path.</p></div>
+ </div>
+
+ <h3 style="margin-top:34px">Bandwidth</h3>
+ <div class="g g3">
+  <div class="card"><div class="k">Standard (VGW or TGW)</div><h3>Up to 1.25 Gbps</h3><p>Per tunnel. The default.</p></div>
+  <div class="card hi"><div class="k">Large bandwidth tunnel</div><h3>Up to 5 Gbps</h3><p>Per tunnel. Launched Nov 2025; needs Transit Gateway or Cloud WAN, not a VGW.</p></div>
+  <div class="card"><div class="k">More than 5 Gbps</div><h3>ECMP</h3><p>Spread traffic across several VPN connections on a Transit Gateway.</p></div>
+ </div>
+ <div class="note">A single TCP flow won't fill a tunnel, and internet latency varies. <b>Accelerated Site-to-Site VPN</b> enters the AWS backbone at a nearby Global Accelerator edge location (needs a Transit Gateway) — useful when the office is far from the region.</div>
+
+ <h3 style="margin-top:34px">Site-to-Site VPN vs Direct Connect</h3>
+ <div class="tw"><table class="stack"><thead><tr><th>Feature</th><th>Site-to-Site VPN</th><th>AWS Direct Connect</th></tr></thead><tbody>
+  <tr><td><b>Path</b></td><td>Over the public internet</td><td>Dedicated private fibre to AWS</td></tr>
+  <tr><td><b>Setup time</b></td><td>Minutes</td><td>Weeks to months</td></tr>
+  <tr><td><b>Encryption</b></td><td>IPsec, built in</td><td>Not by default (add MACsec or VPN over DX)</td></tr>
+  <tr><td><b>Bandwidth</b></td><td>1.25 or 5 Gbps per tunnel</td><td>1, 10, 100, 400 Gbps dedicated</td></tr>
+  <tr><td><b>Latency</b></td><td>Varies with the internet</td><td>Consistent and low</td></tr>
+  <tr><td><b>Cost</b></td><td>Low</td><td>Higher (port hours + partner charges)</td></tr>
+  <tr><td><b>Best for</b></td><td>Quick start, small/medium traffic, backup</td><td>Large, steady, latency-sensitive workloads</td></tr>
+ </tbody></table></div>
+
+ <h3 style="margin-top:34px">Monitoring &amp; troubleshooting</h3>
+ <div class="note">Watch the CloudWatch metrics <b>TunnelState</b> (1 = up, 0 = down), <b>TunnelDataIn</b> and <b>TunnelDataOut</b>, with an alarm on TunnelState for both tunnels. Publish Site-to-Site VPN logs to CloudWatch Logs to see IKE/IPsec negotiation errors.</div>
+ <div class="tw"><table class="stack"><thead><tr><th>Symptom</th><th>Usual cause</th></tr></thead><tbody>
+  <tr><td><b>Tunnel stays DOWN</b></td><td>Mismatched IKE/IPsec settings or tunnel secret, or UDP 500/4500 blocked by the office firewall</td></tr>
+  <tr><td><b>Only 1 tunnel UP</b></td><td>Second tunnel never configured on the device</td></tr>
+  <tr><td><b>Tunnel UP, no traffic</b></td><td>Missing route to the VGW, route propagation off, or security group / NACL blocking</td></tr>
+  <tr><td><b>Drops when idle</b></td><td>No traffic to keep it alive: enable DPD or send keep-alive pings</td></tr>
+  <tr><td><b>Some traffic fails</b></td><td>Overlapping CIDRs: the VPC and office use the same range</td></tr>
+ </tbody></table></div>
+ <div class="note warn"><b>Plan IPs early:</b> your VPC CIDR must never overlap an on-prem network. That's why we pick 10.0.0.0/16 for the VPC when the office uses 192.168.0.0/16. Fixing an overlap later means rebuilding the VPC.</div>
+
+ <h3 style="margin-top:34px">Best practices</h3>
+ <div class="g g2">
+  <div class="card"><ul class="t"><li>Configure <b>both tunnels</b>, alarm on TunnelState for each</li><li>Use <b>BGP</b> in production for automatic failover</li><li>Use <b>IKEv2</b> and strong ciphers (AES-256, SHA-2, PFS)</li><li>Plan <b>non-overlapping CIDRs</b> before building anything</li></ul></div>
+  <div class="card"><ul class="t"><li>Redundant customer gateway devices on <b>different ISPs</b></li><li>Many VPCs on one VPN? Use a <b>Transit Gateway</b></li><li>Allow only the on-prem CIDR, on needed ports, in security groups</li><li>Store tunnel secrets in <b>Secrets Manager</b> and rotate them</li></ul></div>
+ </div>
+</div></section>
+
+<style>
+.bill{display:grid;gap:8px;margin:12px 0}.bill div{display:flex;justify-content:space-between;gap:12px;font-size:15px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.bill .tot{font:700 20px "Space Grotesk",sans-serif;border:0;color:var(--or)}
+</style>
+<section class="band" id="cost"><div class="wrap">
+ <div class="eye">Part 7 · Cost</div>
+ <h2>What does a VPC cost?</h2>
+ <div class="tw"><table class="stack"><thead><tr><th>Component</th><th>Price (US East)</th><th>Notes</th></tr></thead><tbody>
+  <tr><td><b>VPC, subnets, route tables, SGs, NACLs</b></td><td>Free</td><td>No charge to create or use</td></tr>
+  <tr><td><b>Internet Gateway</b></td><td>Free</td><td>Only data transfer is billed</td></tr>
+  <tr class="hl"><td><b>NAT Gateway</b></td><td>$0.045/hour + $0.045/GB</td><td>Billed every hour it exists, even idle</td></tr>
+  <tr><td><b>Public IPv4 address</b></td><td>$0.005/hour (≈ $3.65/month)</td><td>Every public IP, incl. Elastic IPs</td></tr>
+  <tr><td><b>Data transfer out to internet</b></td><td>≈ $0.09/GB</td><td>Inbound data is free</td></tr>
+  <tr><td><b>Gateway endpoint (S3, DynamoDB)</b></td><td>Free</td><td>Keeps S3 traffic off the NAT</td></tr>
+  <tr><td><b>Interface endpoint (PrivateLink)</b></td><td>≈ $0.01/hour + per GB</td><td>Per endpoint, per AZ</td></tr>
+  <tr><td><b>VPC Peering</b></td><td>No hourly fee</td><td>Data transfer only; free within the same AZ</td></tr>
+  <tr><td><b>Transit Gateway</b></td><td>Per attachment-hour + per GB processed</td><td>Every VPC, VPN or DX attachment is billed</td></tr>
+  <tr><td><b>Site-to-Site VPN (1.25 Gbps)</b></td><td>$0.05/hour (≈ $36/month)</td><td>Per connection, plus data transfer out</td></tr>
+  <tr><td><b>Site-to-Site VPN (5 Gbps)</b></td><td>$0.60/hour (≈ $432/month)</td><td>Needs Transit Gateway, billed separately</td></tr>
+ </tbody></table></div>
+ <div class="note">The VPC itself is free — you pay for NAT Gateways, public IPs, VPN connections and data leaving AWS. Prices vary by region; Mumbai (ap-south-1) is slightly higher. Check <a href="https://aws.amazon.com/vpc/pricing/">aws.amazon.com/vpc/pricing</a> and <a href="https://aws.amazon.com/vpn/pricing/">aws.amazon.com/vpn/pricing</a>.</div>
+
+ <h3 style="margin-top:34px">Example: monthly bill for a 2-AZ VPC</h3>
+ <div class="g g2">
+  <div class="card"><div class="k">2 AZs · 1 NAT per AZ · 100 GB via NAT · 730 hours · US East</div>
+   <div class="bill"><div><span>NAT Gateway hours · 2 × 730 × $0.045</span><b>$65.70</b></div><div><span>NAT data processed · 100 GB × $0.045</span><b>$4.50</b></div><div><span>2 Elastic IPs · 2 × 730 × $0.005</span><b>$7.30</b></div><div><span>VPC, subnets, IGW, route tables</span><b>$0.00</b></div><div class="tot"><span>Total (approx.)</span><span>≈ $77.50</span></div></div>
+   <p>Excludes EC2, RDS and internet data-transfer-out charges.</p></div>
+  <div class="card tl"><h3>How to save money</h3><ul class="t"><li>Delete NAT Gateways after labs — the #1 surprise bill</li><li>One NAT for dev/test; one per AZ only in production</li><li>Route S3 and DynamoDB via free gateway endpoints</li><li>Release unused Elastic IPs</li><li>Delete lab VPN connections, interface endpoints and TGW attachments — they bill every hour</li><li>Add a free S3 gateway endpoint to every VPC</li><li>Set an AWS Budgets alert</li></ul></div>
+ </div>
+</div></section>
+
+<style>
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:14px 0}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14.5px}
+.steps b{display:block;font:700 13px "JetBrains Mono",monospace;color:var(--or);margin-bottom:4px}
+.steps .hi{background:var(--peach);border-color:var(--or)}
+</style>
+<section class="band" id="lab" style="background:var(--card)"><div class="wrap">
+ <div class="eye">Part 7 · Hands-on lab</div>
+ <h2>Build your first custom VPC</h2>
+ <div class="steps">
+  <div><b>Step 1</b>Create VPC <code>lab-vpc</code> with CIDR 10.0.0.0/16</div>
+  <div><b>Step 2</b>Subnets: public 10.0.1.0/24, private 10.0.11.0/24 (same AZ)</div>
+  <div><b>Step 3</b>Create an Internet Gateway and attach it to lab-vpc</div>
+  <div><b>Step 4</b>Public route table: 0.0.0.0/0 → IGW; associate the public subnet</div>
+  <div><b>Step 5</b>Enable auto-assign public IPv4 on the public subnet</div>
+  <div><b>Step 6</b>NAT Gateway in the public subnet, with an Elastic IP</div>
+  <div><b>Step 7</b>Private route table: 0.0.0.0/0 → NAT; associate the private subnet</div>
+  <div><b>Step 8</b>Enable VPC Flow Logs — a production habit</div>
+  <div><b>Step 9</b>Launch an EC2 in the private subnet; connect with Session Manager (no SSH)</div>
+  <div class="hi"><b>Step 10 · Don't skip</b>Clean up: delete the NAT Gateway and release the Elastic IP</div>
+ </div>
+ <p>Run these from a terminal with the AWS CLI configured. The lab uses ap-south-1; change the region and AZ if you need to.</p>
+<pre><code><span class="c"># 0. Region and AZ for the whole lab</span>
+export AWS_REGION=ap-south-1
+AZ=ap-south-1a
+
+<span class="c"># 1. Create the VPC</span>
+VPC_ID=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 \
+  --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=lab-vpc}]' \
+  --query 'Vpc.VpcId' --output text)
+
+<span class="c"># 2. Public and private subnets in the same AZ</span>
+PUB_SUBNET=$(aws ec2 create-subnet --vpc-id $VPC_ID --cidr-block 10.0.1.0/24 \
+  --availability-zone $AZ --query 'Subnet.SubnetId' --output text)
+PRIV_SUBNET=$(aws ec2 create-subnet --vpc-id $VPC_ID --cidr-block 10.0.11.0/24 \
+  --availability-zone $AZ --query 'Subnet.SubnetId' --output text)
+
+<span class="c"># 3. Internet Gateway, attached to the VPC</span>
+IGW_ID=$(aws ec2 create-internet-gateway --query 'InternetGateway.InternetGatewayId' --output text)
+aws ec2 attach-internet-gateway --vpc-id $VPC_ID --internet-gateway-id $IGW_ID
+
+<span class="c"># 4. Public route table: 0.0.0.0/0 -> IGW</span>
+PUB_RT=$(aws ec2 create-route-table --vpc-id $VPC_ID --query 'RouteTable.RouteTableId' --output text)
+aws ec2 create-route --route-table-id $PUB_RT --destination-cidr-block 0.0.0.0/0 --gateway-id $IGW_ID
+aws ec2 associate-route-table --route-table-id $PUB_RT --subnet-id $PUB_SUBNET
+
+<span class="c"># 5. Auto-assign public IPv4 on the public subnet</span>
+aws ec2 modify-subnet-attribute --subnet-id $PUB_SUBNET --map-public-ip-on-launch
+
+<span class="c"># 6. NAT Gateway with an Elastic IP</span>
+EIP_ALLOC=$(aws ec2 allocate-address --domain vpc --query 'AllocationId' --output text)
+NAT_ID=$(aws ec2 create-nat-gateway --subnet-id $PUB_SUBNET --allocation-id $EIP_ALLOC \
+  --query 'NatGateway.NatGatewayId' --output text)
+aws ec2 wait nat-gateway-available --nat-gateway-ids $NAT_ID
+
+<span class="c"># 7. Private route table: 0.0.0.0/0 -> NAT</span>
+PRIV_RT=$(aws ec2 create-route-table --vpc-id $VPC_ID --query 'RouteTable.RouteTableId' --output text)
+aws ec2 create-route --route-table-id $PRIV_RT --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $NAT_ID
+aws ec2 associate-route-table --route-table-id $PRIV_RT --subnet-id $PRIV_SUBNET</code></pre>
+
+ <h3 style="margin-top:28px">Step 8: VPC Flow Logs</h3>
+ <p>Rule #1 of a production setup: if you create a VPC, enable Flow Logs. They record who talked to what — the first thing you need when debugging or investigating an incident.</p>
+<pre><code><span class="c"># Log group + role that lets the Flow Logs service write to it</span>
+aws logs create-log-group --log-group-name /vpc/lab-vpc/flowlogs
+
+aws iam create-role --role-name lab-flowlogs-role \
+  --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"vpc-flow-logs.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+
+aws iam put-role-policy --role-name lab-flowlogs-role --policy-name flowlogs-write \
+  --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["logs:CreateLogStream","logs:PutLogEvents","logs:DescribeLogGroups","logs:DescribeLogStreams"],"Resource":"*"}]}'
+
+ROLE_ARN=$(aws iam get-role --role-name lab-flowlogs-role --query 'Role.Arn' --output text)
+
+<span class="c"># Turn on Flow Logs for the whole VPC</span>
+aws ec2 create-flow-logs --resource-type VPC --resource-ids $VPC_ID \
+  --traffic-type ALL --log-destination-type cloud-watch-logs \
+  --log-group-name /vpc/lab-vpc/flowlogs --deliver-logs-permission-arn $ROLE_ARN</code></pre>
+
+ <h3 style="margin-top:28px">Step 9: test with Session Manager (no SSH, no key pairs)</h3>
+ <p>No inbound ports, no .pem files, and every session is logged. You need the Session Manager plugin installed on your machine.</p>
+<pre><code><span class="c"># Role + instance profile so EC2 can register with Systems Manager</span>
+aws iam create-role --role-name lab-ssm-role \
+  --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ec2.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+aws iam attach-role-policy --role-name lab-ssm-role \
+  --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+aws iam create-instance-profile --instance-profile-name lab-ssm-profile
+aws iam add-role-to-instance-profile --instance-profile-name lab-ssm-profile --role-name lab-ssm-role
+sleep 10   <span class="c"># give IAM a moment to propagate</span>
+
+<span class="c"># Latest Amazon Linux 2023 AMI (SSM Agent pre-installed)</span>
+AMI_ID=$(aws ssm get-parameter \
+  --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+  --query 'Parameter.Value' --output text)
+
+<span class="c"># Launch in the PRIVATE subnet, IMDSv2 enforced</span>
+INSTANCE_ID=$(aws ec2 run-instances --image-id $AMI_ID --instance-type t3.micro \
+  --subnet-id $PRIV_SUBNET --iam-instance-profile Name=lab-ssm-profile \
+  --metadata-options HttpTokens=required \
+  --query 'Instances[0].InstanceId' --output text)
+aws ec2 wait instance-running --instance-ids $INSTANCE_ID
+
+<span class="c"># Connect, then test outbound through the NAT</span>
+aws ssm start-session --target $INSTANCE_ID
+<span class="c">#   inside the session:  curl -sI https://aws.amazon.com | head -1</span></code></pre>
+ <div class="note">If curl returns <b>HTTP/2 200</b>, your private instance reaches the internet <b>through the NAT Gateway</b> — and nobody outside can reach it. It can take 1–2 minutes to appear in Session Manager; check with <code>aws ssm describe-instance-information</code>.</div>
+
+ <h3 style="margin-top:28px">Bonus: Site-to-Site VPN with the CLI</h3>
+ <p>You need a real or simulated office device. For practice, create a second VPC as the "office", with an EC2 running strongSwan or Libreswan and an Elastic IP as the customer gateway device. Uses the lab variables above.</p>
+<pre><code><span class="c"># 1. Customer gateway: describe the on-prem device (public IP + BGP ASN)</span>
+CGW_ID=$(aws ec2 create-customer-gateway --type ipsec.1 \
+  --public-ip 203.0.113.10 --bgp-asn 65000 \
+  --query 'CustomerGateway.CustomerGatewayId' --output text)
+
+<span class="c"># 2. Virtual private gateway, attached to the VPC</span>
+VGW_ID=$(aws ec2 create-vpn-gateway --type ipsec.1 --amazon-side-asn 64512 \
+  --query 'VpnGateway.VpnGatewayId' --output text)
+aws ec2 attach-vpn-gateway --vpn-gateway-id $VGW_ID --vpc-id $VPC_ID
+
+<span class="c"># 3. Route propagation into the private route table</span>
+aws ec2 enable-vgw-route-propagation --route-table-id $PRIV_RT --gateway-id $VGW_ID
+
+<span class="c"># 4. VPN connection (2 tunnels), static routing; drop StaticRoutesOnly for BGP</span>
+VPN_ID=$(aws ec2 create-vpn-connection --type ipsec.1 \
+  --customer-gateway-id $CGW_ID --vpn-gateway-id $VGW_ID \
+  --options StaticRoutesOnly=true \
+  --query 'VpnConnection.VpnConnectionId' --output text)
+aws ec2 create-vpn-connection-route --vpn-connection-id $VPN_ID \
+  --destination-cidr-block 192.168.0.0/16
+
+<span class="c"># 5. Device config file for your router (keep it private: it holds tunnel secrets)</span>
+aws ec2 get-vpn-connection-device-types --output table
+aws ec2 get-vpn-connection-device-sample-configuration --vpn-connection-id $VPN_ID \
+  --vpn-connection-device-type-id &lt;id-from-above&gt; \
+  --internet-key-exchange-version ikev2 --output text &gt; vpn-config.txt
+
+<span class="c"># 6. Tunnel status: both should be UP once the device is configured</span>
+aws ec2 describe-vpn-connections --vpn-connection-ids $VPN_ID \
+  --query 'VpnConnections[0].VgwTelemetry[].{IP:OutsideIpAddress,Status:Status}' --output table</code></pre>
+
+ <h3 style="margin-top:28px">Step 10: clean up — don't skip</h3>
+ <p>The NAT Gateway, Elastic IP and VPN connection bill every hour until deleted.</p>
+<pre><code><span class="c"># VPN (only if you did the bonus)</span>
+aws ec2 delete-vpn-connection --vpn-connection-id $VPN_ID
+aws ec2 wait vpn-connection-deleted --vpn-connection-ids $VPN_ID
+aws ec2 detach-vpn-gateway --vpn-gateway-id $VGW_ID --vpc-id $VPC_ID
+aws ec2 delete-vpn-gateway --vpn-gateway-id $VGW_ID
+aws ec2 delete-customer-gateway --customer-gateway-id $CGW_ID
+
+<span class="c"># Instance, NAT and Elastic IP</span>
+aws ec2 terminate-instances --instance-ids $INSTANCE_ID
+aws ec2 wait instance-terminated --instance-ids $INSTANCE_ID
+aws ec2 delete-nat-gateway --nat-gateway-id $NAT_ID
+aws ec2 wait nat-gateway-deleted --nat-gateway-ids $NAT_ID
+aws ec2 release-address --allocation-id $EIP_ALLOC
+
+<span class="c"># Network pieces and Flow Logs</span>
+aws ec2 detach-internet-gateway --vpc-id $VPC_ID --internet-gateway-id $IGW_ID
+aws ec2 delete-internet-gateway --internet-gateway-id $IGW_ID
+aws ec2 delete-subnet --subnet-id $PUB_SUBNET
+aws ec2 delete-subnet --subnet-id $PRIV_SUBNET
+aws ec2 delete-route-table --route-table-id $PUB_RT
+aws ec2 delete-route-table --route-table-id $PRIV_RT
+aws ec2 delete-flow-logs --flow-log-ids $(aws ec2 describe-flow-logs \
+  --filter Name=resource-id,Values=$VPC_ID --query 'FlowLogs[].FlowLogId' --output text)
+aws ec2 delete-vpc --vpc-id $VPC_ID
+aws logs delete-log-group --log-group-name /vpc/lab-vpc/flowlogs</code></pre>
+</div></section>
+
+<section class="band" id="recap"><div class="wrap">
+ <div class="eye">Recap</div>
+ <h2>Key takeaways</h2>
+ <div class="g g3">
+  <div class="card"><div class="k">OSI</div><p>VPC work happens at Layer 3 (IP, routing) and Layer 4 (ports).</p></div>
+  <div class="card"><div class="k">IP addresses</div><p>Private IPs (10/8, 172.16/12, 192.168/16) stay inside; public IPs face the internet.</p></div>
+  <div class="card"><div class="k">CIDR</div><p>Total IPs = 2^(32 − prefix). AWS reserves 5 per subnet.</p></div>
+  <div class="card"><div class="k">VPC &amp; subnets</div><p>VPC = your regional network. Subnet = a slice of it in one AZ.</p></div>
+  <div class="card"><div class="k">Route tables</div><p>0.0.0.0/0 → IGW makes a subnet public; → NAT keeps it private.</p></div>
+  <div class="card"><div class="k">SG vs NACL</div><p>SG = instance, stateful, allow only. NACL = subnet, stateless, allow + deny.</p></div>
+  <div class="card"><div class="k">Peering vs TGW</div><p>Peering: 1:1, not transitive, no hourly fee. TGW: hub, transitive, for many VPCs.</p></div>
+  <div class="card"><div class="k">Endpoints</div><p>Gateway (S3, DynamoDB) is free. Interface (PrivateLink) is paid but keeps traffic private.</p></div>
+  <div class="card hi"><div class="k">Site-to-Site VPN</div><p>CGW + VGW/TGW + 2 IPsec tunnels. Configure both tunnels, use BGP, never overlap CIDRs.</p></div>
+  <div class="card"><div class="k">Cost</div><p>VPC and IGW are free; NAT Gateways, public IPs and VPN connections are billed hourly.</p></div>
+  <div class="card tl"><div class="k">Production habit</div><p>One NAT per AZ, Flow Logs on, Session Manager instead of SSH, clean up after labs.</p></div>
+ </div>
+</div></section>
+
+<footer class="band" style="background:var(--navy);color:#fff"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2 style="color:#fff">Build the lab, break it, fix it — that's how networking sticks.</h2>
+ <p style="color:#c6d0e0;margin:0">Vignesh Raveendran · AWS &amp; DevOps trainer · <a style="color:#f2a03d" href="https://vikicloud.hashnode.dev/aws-vpc-fundamentals-osi-ip-addressing-cidr-subnets-igw-and-nat-with-hands-on-lab">Read the blog version</a> · <a style="color:#f2a03d" href="https://www.instagram.com/reel/DhHRWUOB4Z4/">AWS production checklist reel</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>
