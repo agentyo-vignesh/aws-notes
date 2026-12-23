@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced Commands and Shell Scripting · Linux Roadmap</title>
+<meta name="description" content="Advanced Commands and Shell Scripting for Ubuntu, with simple explanations, examples, sample output, practice tasks and interview questions: pipes, redirection, xargs, awk, sed, sort, uniq, cut, cron, variables, if, loops, functions, exit codes, set -euo pipefail.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Linux Roadmap · Step 7 of 7</div>
+ <h1>Advanced Commands and Shell Scripting</h1>
+ <p>Combine small commands into powerful one-liners, then turn them into safe Bash scripts.</p>
+ <div class="by">15 topics · Ubuntu · Vignesh Raveendran, AWS &amp; DevOps trainer</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a> <a href="index.html">Roadmap</a> <a href="#pipes">pipes</a><a href="#redirection">redirection</a><a href="#xargs">xargs</a><a href="#awk">awk</a><a href="#sed">sed</a><a href="#sort">sort</a><a href="#uniq">uniq</a><a href="#cut">cut</a><a href="#cron">cron</a><a href="#variables">variables</a><a href="#if">if</a><a href="#loops">loops</a><a href="#functions">functions</a><a href="#exit-codes">exit codes</a><a href="#set-euo-pipefail">set -euo pipefail</a><a href="#practice">Practice</a><a href="#interview">Interview Qs</a>
+</div></nav>
+
+<section class="band" id="commands"><div class="wrap">
+ <div class="eye">Step 7 · Scripting</div>
+ <h2>Commands and scripting topics</h2>
+ <p class="lead">Examples are for Ubuntu. Names, IP addresses and output are samples, so yours will look different.</p>
+ <article class="cmd" id="pipes">
+  <h3>pipes</h3>
+  <p class="what">A pipe sends the output of one command into the next command.</p>
+  <div class="syn"><b>Syntax</b><code>command1 | command2 | command3</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># How many users have bash as their shell?</span>
+grep "bash" /etc/passwd | wc -l</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># The 5 biggest items in /var/log</span>
+sudo du -ah /var/log | sort -h | tail -n 5</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>2</code></pre>
+  <div class="note"><b>Tip:</b> A pipe passes only normal output. Error messages still go to your screen, unless you write <code>2&gt;&amp;1</code> before the pipe.</div>
+ </article>
+ <article class="cmd" id="redirection">
+  <h3>redirection</h3>
+  <p class="what">Sends output to a file, or reads input from a file.</p>
+  <div class="syn"><b>Syntax</b><code>command &gt; file   |   &gt;&gt; file   |   2&gt; errors   |   &lt; input</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># &gt; creates or replaces, &gt;&gt; adds to the end</span>
+echo "first line" &gt; notes.txt
+echo "second line" &gt;&gt; notes.txt
+cat notes.txt</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Save normal output and errors in one file</span>
+./backup.sh &gt; backup.log 2&gt;&amp;1</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>first line
+second line</code></pre>
+  <div class="note"><b>Tip:</b> One <code>&gt;</code> empties the file first, even if the command then fails. The order also matters: <code>2&gt;&amp;1</code> must come after <code>&gt; file</code>.</div>
+ </article>
+ <article class="cmd" id="xargs">
+  <h3>xargs</h3>
+  <p class="what">Turns lines of input into arguments for another command.</p>
+  <div class="syn"><b>Syntax</b><code>command | xargs [-0] [-r] [-n N] [-I {}] command</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Run one command for each line</span>
+printf "web01\nweb02\n" | xargs -I {} echo "Checking {}"</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Safe with spaces in file names</span>
+find . -name "*.tmp" -print0 | xargs -0 -r ls -l</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Checking web01
+Checking web02</code></pre>
+  <div class="note"><b>Tip:</b> File names with spaces break a simple <code>find | xargs</code>. Use <code>-print0</code> with <code>-0</code>. Test with <code>echo</code> or <code>ls</code> before you use a command that deletes.</div>
+ </article>
+ <article class="cmd" id="awk">
+  <h3>awk</h3>
+  <p class="what">Reads text column by column and prints or calculates values.</p>
+  <div class="syn"><b>Syntax</b><code>awk [-F separator] 'condition {action}' file</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Print user and shell for IDs from 1000 up</span>
+awk -F: '$3 &gt;= 1000 {print $1, $7}' /etc/passwd</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Add up the numbers in column 2</span>
+printf "a 10\nb 25\n" | awk '{sum += $2} END {print sum}'</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>nobody /usr/sbin/nologin
+student /bin/bash</code></pre>
+  <div class="note"><b>Tip:</b> Use single quotes around the awk program. In double quotes, the shell replaces <code>$1</code> before awk sees it.</div>
+ </article>
+ <article class="cmd" id="sed">
+  <h3>sed</h3>
+  <p class="what">Finds and replaces text, line by line.</p>
+  <div class="syn"><b>Syntax</b><code>sed [-i.bak] 's/old/new/g' file</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show the change, but do not save it</span>
+printf "host=web01\nport=8080\n" &gt; app.conf
+sed 's/8080/9090/g' app.conf</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Save the change and keep a copy as app.conf.bak</span>
+sed -i.bak 's/8080/9090/g' app.conf</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>host=web01
+port=9090</code></pre>
+  <div class="note"><b>Tip:</b> Run it without <code>-i</code> first and check the result. For paths, use another separator, so you do not need to escape every slash: <code>sed 's|/old/path|/new/path|g'</code>.</div>
+ </article>
+ <article class="cmd" id="sort">
+  <h3>sort</h3>
+  <p class="what">Puts lines in order.</p>
+  <div class="syn"><b>Syntax</b><code>sort [-n] [-r] [-h] [-u] [-t separator] [-k column] file</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Sort by the second column, highest number first</span>
+printf "Asha,77\nJohn,84\nMeera,91\n" &gt; scores.csv
+sort -t, -k2,2nr scores.csv</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Sort and remove repeated lines</span>
+printf "web\ndb\nweb\n" | sort -u</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Meera,91
+John,84
+Asha,77</code></pre>
+  <div class="note"><b>Tip:</b> Without <code>-n</code>, numbers are sorted like text, so 100 comes before 20.</div>
+ </article>
+ <article class="cmd" id="uniq">
+  <h3>uniq</h3>
+  <p class="what">Removes or counts repeated lines that are next to each other.</p>
+  <div class="syn"><b>Syntax</b><code>sort file | uniq [-c] [-d]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Count how many times each IP appears</span>
+printf "192.0.2.10\n192.0.2.20\n192.0.2.10\n" &gt; ips.txt
+sort ips.txt | uniq -c | sort -nr</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Show only the lines that appear more than once</span>
+sort ips.txt | uniq -d</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>      2 192.0.2.10
+      1 192.0.2.20</code></pre>
+  <div class="note"><b>Tip:</b> <code>uniq</code> compares only neighbouring lines. If you forget <code>sort</code> before it, repeated lines that are far apart stay in the result.</div>
+ </article>
+ <article class="cmd" id="cut">
+  <h3>cut</h3>
+  <p class="what">Takes selected columns or characters from each line.</p>
+  <div class="syn"><b>Syntax</b><code>cut -d separator -f fields file   |   cut -c range file</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Fields 1 and 7, separated by a colon</span>
+cut -d: -f1,7 /etc/passwd | head -n 2</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Take only the date part</span>
+echo "2026-12-22T10:30:00" | cut -c1-10</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>root:/bin/bash
+daemon:/usr/sbin/nologin</code></pre>
+  <div class="note"><b>Tip:</b> <code>cut</code> counts every separator, so text with several spaces in a row gives empty fields. Use <code>awk '{print $2}'</code> for that kind of text.</div>
+ </article>
+ <article class="cmd" id="cron">
+  <h3>cron</h3>
+  <p class="what">Runs commands automatically at the times you choose.</p>
+  <div class="syn"><b>Syntax</b><code>minute hour day-of-month month day-of-week command</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show your scheduled jobs</span>
+crontab -l</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Open your job list in an editor</span>
+crontab -e
+<span class="c"># Add one line like this (without the first # sign):</span>
+<span class="c"># 30 2 * * * /home/student/backup.sh &gt;&gt; /home/student/backup.log 2&gt;&amp;1</span></code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code># Every day at 02:30
+30 2 * * * /home/student/backup.sh &gt;&gt; /home/student/backup.log 2&gt;&amp;1
+# Every 5 minutes
+*/5 * * * * /home/student/check-disk.sh</code></pre>
+  <div class="note"><b>Tip:</b> Cron uses a very short PATH, so write full paths. Do not mix up <code>-e</code> and <code>-r</code>: <code>crontab -r</code> deletes all your jobs.</div>
+ </article>
+ <article class="cmd" id="variables">
+  <h3>variables</h3>
+  <p class="what">Store a value under a name, so you can use it again.</p>
+  <div class="syn"><b>Syntax</b><code>NAME="value"   →   "$NAME"</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># Store text, and store the result of a command</span>
+name="web01"
+today="$(date +%F)"
+echo "Checking $name on $today"</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># Use the first argument, or "dev" if there is none</span>
+environment="${1:-dev}"
+echo "Environment: $environment"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Checking web01 on 2026-12-22</code></pre>
+  <div class="note"><b>Tip:</b> Do not put spaces around <code>=</code>. <code>name = "web01"</code> tries to run a command called "name". Write <code>"$name"</code> in quotes, so values with spaces stay together.</div>
+ </article>
+ <article class="cmd" id="if">
+  <h3>if</h3>
+  <p class="what">Runs commands only when a condition is true.</p>
+  <div class="syn"><b>Syntax</b><code>if [[ condition ]]; then commands; elif ...; else ...; fi</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># Does the file exist?</span>
+file="/etc/hosts"
+if [[ -f "$file" ]]; then
+  echo "$file exists"
+else
+  echo "$file is missing"
+fi</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># Compare numbers: warn when the disk is 80% full or more</span>
+used="$(df --output=pcent / | tail -n 1 | tr -dc '0-9')"
+if (( used &gt;= 80 )); then
+  echo "Warning: disk is ${used}% full"
+else
+  echo "OK: disk is ${used}% full"
+fi</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>/etc/hosts exists</code></pre>
+  <div class="note"><b>Tip:</b> Keep the spaces inside <code>[[ ... ]]</code>. Use <code>==</code> for text, and <code>-eq</code>, <code>-gt</code> or <code>(( ))</code> for numbers.</div>
+ </article>
+ <article class="cmd" id="loops">
+  <h3>loops</h3>
+  <p class="what">Repeat commands for each item, or while a condition is true.</p>
+  <div class="syn"><b>Syntax</b><code>for item in list; do commands; done   |   while condition; do commands; done</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># Do the same thing for each server name</span>
+for server in web01 web02 db01; do
+  echo "Checking $server"
+done</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># Read a file line by line</span>
+printf "web01\nweb02\n" &gt; servers.txt
+while IFS= read -r line; do
+  echo "Server: $line"
+done &lt; servers.txt</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Checking web01
+Checking web02
+Checking db01</code></pre>
+  <div class="note"><b>Tip:</b> Do not write <code>for f in $(ls)</code>, because it breaks on names with spaces. Write <code>for f in ./*.log</code> instead.</div>
+ </article>
+ <article class="cmd" id="functions">
+  <h3>functions</h3>
+  <p class="what">Give a name to a group of commands, so you can reuse them.</p>
+  <div class="syn"><b>Syntax</b><code>name() { commands; }</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># $1 is the first argument given to the function</span>
+log() {
+  echo "[$(date +%T)] $1"
+}
+log "Backup started"
+log "Backup finished"</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># local keeps the variable inside the function</span>
+is_even() {
+  local number="$1"
+  (( number % 2 == 0 ))
+}
+if is_even 4; then
+  echo "4 is even"
+fi</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>[10:40:12] Backup started
+[10:40:15] Backup finished</code></pre>
+  <div class="note"><b>Tip:</b> Use <code>local</code> for variables inside a function. Without it, you can change a variable with the same name in the rest of the script.</div>
+ </article>
+ <article class="cmd" id="exit-codes">
+  <h3>exit codes</h3>
+  <p class="what">A number that tells you if the last command worked: 0 is success, anything else is a problem.</p>
+  <div class="syn"><b>Syntax</b><code>echo $?   |   exit number</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Read the exit code right after the command</span>
+ls /not-a-folder
+echo $?</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code>#!/usr/bin/env bash
+<span class="c"># Stop with your own code when an argument is missing</span>
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $0 folder" &gt;&amp;2
+  exit 1
+fi
+echo "Folder: $1"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>ls: cannot access '/not-a-folder': No such file or directory
+2</code></pre>
+  <div class="note"><b>Tip:</b> <code>$?</code> changes after every command, even after <code>echo</code>. Save it at once if you need it later: <code>code=$?</code>.</div>
+ </article>
+ <article class="cmd" id="set-euo-pipefail">
+  <h3>set -euo pipefail</h3>
+  <p class="what">Makes a Bash script stop early, instead of continuing after an error.</p>
+  <div class="syn"><b>Syntax</b><code>set -e (stop on error)  -u (stop on unset variable)  -o pipefail (a pipe fails if any part fails)</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+<span class="c"># The script stops at cp, so the last line never runs</span>
+cp /not-a-file /tmp/
+echo "Backup complete"</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+<span class="c"># grep returns 1 when it finds nothing, so handle that case</span>
+count="$(grep -c "ERROR" /etc/hostname || true)"
+echo "Errors found: $count"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>cp: cannot stat '/not-a-file': No such file or directory</code></pre>
+  <div class="note"><b>Tip:</b> Put it on the line after the shebang. It helps a lot, but it is not perfect: <code>set -e</code> is ignored for commands tested by <code>if</code>, <code>&amp;&amp;</code> or <code>||</code>, so still check the important steps yourself.</div>
+ </article>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+ <div class="eye">Practice time</div>
+ <h2>Try these yourself</h2>
+ <p class="lead">Write your own answer first, then open the card to compare.</p>
+ <div class="iq">
+  <details class="a"><summary><b>P1</b><span>From access.log, show the 5 IP addresses with the most requests. The IP is the first word on each line.</span></summary><div class="ans"><p>This is a very common pattern: pick a column, sort, count, sort by count, take the top.</p>
+<pre><code><span class="c"># Column -&gt; sort -&gt; count -&gt; sort by count -&gt; top 5</span>
+awk '{print $1}' access.log | sort | uniq -c | sort -nr | head -n 5</code></pre>
+</div></details>
+  <details class="a"><summary><b>P2</b><span>Write a script that prints a warning for every filesystem that is 80% full or more.</span></summary><div class="ans"><p><code>df --output</code> prints only the columns you ask for, and <code>${used%\%}</code> removes the percent sign.</p>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+limit=80
+<span class="c"># Skip the header, then read each line</span>
+df --output=pcent,target | tail -n +2 | while read -r used mount; do
+  if (( ${used%\%} &gt;= limit )); then
+    echo "Warning: $mount is $used full"
+  fi
+done</code></pre>
+</div></details>
+  <details class="a"><summary><b>P3</b><span>Write a script that packs a folder, given as the first argument, into a file with today's date in its name.</span></summary><div class="ans"><p><code>${1:?message}</code> stops the script with a message if the argument is missing. Try it with <code>bash backup.sh ./project</code>.</p>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+<span class="c"># Stop if no folder was given</span>
+folder="${1:?Usage: backup.sh folder}"
+if [[ ! -d "$folder" ]]; then
+  echo "Not a folder: $folder" &gt;&amp;2
+  exit 1
+fi
+archive="backup-$(date +%F).tar.gz"
+tar -czf "$archive" "$folder"
+echo "Created $archive"</code></pre>
+</div></details>
+ </div>
+</div></section>
+
+<section class="band" id="interview"><div class="wrap">
+ <div class="eye">Interview prep</div>
+ <h2>Interview questions</h2>
+ <p class="lead">Say your answer out loud before you open it.</p>
+ <div class="iq">
+  <details class="a"><summary><b>Q1</b><span>A script works when you run it by hand, but fails in cron. Why?</span></summary><div class="ans"><p>Cron does not load your normal shell settings. The usual reasons are a short <code>PATH</code>, a different working folder, missing environment variables or a different user.</p><p>Use full paths, set the variables inside the script, send output to a log with <code>&gt;&gt; file.log 2&gt;&amp;1</code>, and check that cron started it with <code>journalctl -u cron</code>.</p></div></details>
+  <details class="a"><summary><b>Q2</b><span>What is the difference between "$@" and "$*"?</span></summary><div class="ans"><p>Both mean all the arguments. <code>"$@"</code> keeps each argument separate, so "my file.txt" stays one argument. <code>"$*"</code> joins everything into one string. In a loop or when passing arguments to another command, you almost always want <code>"$@"</code>.</p></div></details>
+  <details class="a"><summary><b>Q3</b><span>What does set -euo pipefail do, and when is it not enough?</span></summary><div class="ans"><p><code>-e</code> stops the script when a command fails, <code>-u</code> stops it when a variable is not set, and <code>pipefail</code> makes a pipe fail if any command in it fails.</p><p>It is not enough inside <code>if</code> tests or on the left side of <code>||</code>, where <code>-e</code> is ignored. It can also stop on harmless cases, such as <code>grep</code> finding nothing. For clean-up on any exit, add a <code>trap</code>.</p></div></details>
+ </div>
+</div></section>
+
+<nav class="band alt" aria-label="Roadmap pages"><div class="wrap pager">
+ <a class="pg" href="06-process-management-commands.html"><span>← Previous</span>Process Management Commands</a>
+ <a class="pg mid" href="index.html"><span>Step 7 of 7</span>Back to Roadmap</a>
+ <a class="pg nx" href="../"><span>Next →</span>All topics</a>
+</div></nav>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>Type every command yourself. Reading is not enough.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="index.html">Linux Roadmap</a> · <a href="../">All topics</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre:not(.out)')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>

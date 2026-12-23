@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permission Management Commands · Linux Roadmap</title>
+<meta name="description" content="Permission Management Commands for Ubuntu, with simple explanations, examples, sample output, practice tasks and interview questions: ls -l, chmod, chown, chgrp, umask, id, groups, useradd, usermod, sudo, getfacl, setfacl.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Linux Roadmap · Step 5 of 7</div>
+ <h1>Permission Management Commands</h1>
+ <p>Decide who can read, change or run each file, and manage users and groups safely.</p>
+ <div class="by">12 topics · Ubuntu · Vignesh Raveendran, AWS &amp; DevOps trainer</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a> <a href="index.html">Roadmap</a> <a href="#ls-l">ls -l</a><a href="#chmod">chmod</a><a href="#chown">chown</a><a href="#chgrp">chgrp</a><a href="#umask">umask</a><a href="#id">id</a><a href="#groups">groups</a><a href="#useradd">useradd</a><a href="#usermod">usermod</a><a href="#sudo">sudo</a><a href="#getfacl">getfacl</a><a href="#setfacl">setfacl</a><a href="#practice">Practice</a><a href="#interview">Interview Qs</a>
+</div></nav>
+
+<section class="band"><div class="wrap">
+ <div class="eye">Read this first</div>
+ <h2>How to read permissions</h2>
+ <div class="tw"><table><thead><tr><th>Letter</th><th>Number</th><th>On a file</th><th>On a folder</th></tr></thead><tbody>
+  <tr><td><code>r</code></td><td>4</td><td>Read the content</td><td>List the names inside</td></tr>
+  <tr><td><code>w</code></td><td>2</td><td>Change the content</td><td>Add, rename or delete files (needs x too)</td></tr>
+  <tr><td><code>x</code></td><td>1</td><td>Run it as a program</td><td>Enter the folder</td></tr>
+ </tbody></table></div>
+ <div class="note"><b>Add the numbers</b> for owner, group and others. For example, <code>rwx r-x r--</code> is 4+2+1, 4+1, 4, so the mode is <b>754</b>.</div>
+</div></section>
+
+<section class="band" id="commands"><div class="wrap">
+ <div class="eye">Step 5 · Permissions</div>
+ <h2>Commands, one by one</h2>
+ <p class="lead">Examples are for Ubuntu. Names, IP addresses and output are samples, so yours will look different.</p>
+ <div class="danger" role="note"><div class="dl">⚠ Before you practise</div><p>Some commands on this page can delete data or lock you out: <a href="#chmod">chmod</a>, <a href="#usermod">usermod</a>. Use a test machine, not a real server.</p></div>
+ <article class="cmd" id="ls-l">
+  <h3>ls -l</h3>
+  <p class="what">Shows the permissions, owner and group of each file.</p>
+  <div class="syn"><b>Syntax</b><code>ls -l [path]   |   ls -ld directory</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Permissions of one file</span>
+ls -l deploy.sh</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Permissions of the folder itself, not its content</span>
+ls -ld /var/www</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>-rwxr-xr-- 1 student devops 820 Dec 22 10:12 deploy.sh</code></pre>
+  <div class="note"><b>Tip:</b> Read it in groups of three after the first letter: <code>rwx</code> for the owner, <code>r-x</code> for the group, <code>r--</code> for everyone else.</div>
+ </article>
+ <article class="cmd" id="chmod">
+  <h3>chmod</h3>
+  <p class="what">Changes who can read, write or run a file.</p>
+  <div class="syn"><b>Syntax</b><code>chmod [-R] mode path</code></div>
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p><b>Be careful with chmod -R.</b> It changes every file below the folder, and there is no undo. <code>chmod -R 777</code> lets any user on the server change your files, and running it on <code>/</code>, <code>/etc</code> or <code>/usr</code> can break SSH, sudo and the whole system. Folders and files need different modes, so use <code>find</code> instead: <code>find ./site -type d -exec chmod 755 {} +</code> for folders and <code>find ./site -type f -exec chmod 644 {} +</code> for files.</p></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Owner can read and write, group can read, others nothing</span>
+chmod 640 app.conf
+ls -l app.conf</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Let the owner run a script</span>
+chmod u+x deploy.sh</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>-rw-r----- 1 student devops 412 Dec 22 10:14 app.conf</code></pre>
+  <div class="note"><b>Tip:</b> Do not fix "Permission denied" with 777. Find out which user needs access, then give only that access.</div>
+ </article>
+ <article class="cmd" id="chown">
+  <h3>chown</h3>
+  <p class="what">Changes the owner of a file, and the group too if you want.</p>
+  <div class="syn"><b>Syntax</b><code>sudo chown [-R] user[:group] path</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Give a web page to the web server user</span>
+sudo chown www-data:www-data index.html
+ls -l index.html</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Change a whole project folder</span>
+sudo chown -R student:devops /srv/app</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>-rw-r--r-- 1 www-data www-data 2048 Dec 22 10:16 index.html</code></pre>
+  <div class="note"><b>Tip:</b> Read the path twice before using <code>-R</code>. A small typing mistake, such as a space after the first <code>/</code>, can change the owner of system files.</div>
+ </article>
+ <article class="cmd" id="chgrp">
+  <h3>chgrp</h3>
+  <p class="what">Changes only the group of a file.</p>
+  <div class="syn"><b>Syntax</b><code>sudo chgrp [-R] group path</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Give the file to the devops group</span>
+sudo chgrp devops report.txt
+ls -l report.txt</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Files created later in this folder will get its group</span>
+sudo chgrp devops /srv/shared
+sudo chmod g+s /srv/shared</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>-rw-r----- 1 student devops 1536 Dec 22 10:18 report.txt</code></pre>
+  <div class="note"><b>Tip:</b> You can use <code>chgrp</code> without sudo if you own the file and are a member of the new group.</div>
+ </article>
+ <article class="cmd" id="umask">
+  <h3>umask</h3>
+  <p class="what">Sets which permissions are removed from new files and folders.</p>
+  <div class="syn"><b>Syntax</b><code>umask [value]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show the current value</span>
+umask</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># New files will be 640, new folders 750</span>
+umask 027
+touch private.txt
+ls -l private.txt</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>-rw-r----- 1 student student 0 Dec 22 10:20 private.txt</code></pre>
+  <div class="note"><b>Tip:</b> <code>umask</code> changes only new files, not old ones, and only in the current shell. New files never get execute permission automatically.</div>
+ </article>
+ <article class="cmd" id="id">
+  <h3>id</h3>
+  <p class="what">Shows a user's ID number and all their groups.</p>
+  <div class="syn"><b>Syntax</b><code>id [options] [user]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Details about you</span>
+id</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Only the group names of another user</span>
+id -nG devuser</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>uid=1000(student) gid=1000(student) groups=1000(student),27(sudo),1002(devops)</code></pre>
+  <div class="note"><b>Tip:</b> Without a username, <code>id</code> shows your current login session. If you were just added to a group, log out and in again to see it.</div>
+ </article>
+ <article class="cmd" id="groups">
+  <h3>groups</h3>
+  <p class="what">Lists the groups a user belongs to.</p>
+  <div class="syn"><b>Syntax</b><code>groups [user]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Your groups</span>
+groups</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Groups of another user</span>
+groups devuser</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>devuser : devuser devops</code></pre>
+  <div class="note"><b>Tip:</b> <code>groups</code> shows names only. When you need the ID numbers, for example for a container or shared disk, use <code>id</code>.</div>
+ </article>
+ <article class="cmd" id="useradd">
+  <h3>useradd</h3>
+  <p class="what">Creates a new user account.</p>
+  <div class="syn"><b>Syntax</b><code>sudo useradd [-m] [-s shell] [-r] username</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># User with a home folder and bash, then set a password</span>
+sudo useradd -m -s /bin/bash devuser
+sudo passwd devuser
+getent passwd devuser</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># System user for an app, with no login</span>
+sudo useradd -r -s /usr/sbin/nologin appsvc</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>devuser:x:1001:1001::/home/devuser:/bin/bash</code></pre>
+  <div class="note"><b>Tip:</b> Without <code>-m</code>, Ubuntu does not create a home folder. <code>sudo adduser devuser</code> is friendlier: it creates the home folder and asks for the password. The output above is the <code>getent</code> line only.</div>
+ </article>
+ <article class="cmd" id="usermod">
+  <h3>usermod</h3>
+  <p class="what">Changes an existing user, for example by adding a group.</p>
+  <div class="syn"><b>Syntax</b><code>sudo usermod -aG group username</code></div>
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p><b>Never use -G without -a.</b> <code>usermod -aG devops devuser</code> adds a group. <code>usermod -G devops devuser</code> replaces the whole list, so the user leaves every other extra group, including <code>sudo</code>. If that is the only admin user, nobody can use sudo any more.</p></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Add devuser to the devops group, then check</span>
+sudo usermod -aG devops devuser
+id -nG devuser</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Lock the password of an account</span>
+sudo usermod -L devuser</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>devuser devops</code></pre>
+  <div class="note"><b>Tip:</b> The new group works only after the user logs in again. Also, <code>-L</code> locks only the password: a login with an SSH key can still work.</div>
+ </article>
+ <article class="cmd" id="sudo">
+  <h3>sudo</h3>
+  <p class="what">Runs a command as another user, normally as root.</p>
+  <div class="syn"><b>Syntax</b><code>sudo [-u user] command</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># What am I allowed to run?</span>
+sudo -l</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Test if the web server user can read a folder</span>
+sudo -u www-data ls /var/www/html</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>User student may run the following commands on web01:
+    (ALL : ALL) ALL</code></pre>
+  <div class="note"><b>Tip:</b> <code>sudo echo "x" &gt; /etc/file</code> fails, because your own shell opens the file, not sudo. Use <code>echo "x" | sudo tee /etc/file</code>. Edit sudo rules only with <code>sudo visudo</code>, which checks for mistakes.</div>
+ </article>
+ <article class="cmd" id="getfacl">
+  <h3>getfacl</h3>
+  <p class="what">Shows the extra permissions (ACLs) on a file.</p>
+  <div class="syn"><b>Syntax</b><code>getfacl path</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show all rules on one file</span>
+getfacl report.txt</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Save the rules of a folder, so you can restore them later</span>
+getfacl -R shared/ &gt; shared-acl.txt</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code># file: report.txt
+# owner: student
+# group: devops
+user::rw-
+user:devuser:r--
+group::r--
+mask::r--
+other::---</code></pre>
+  <div class="note"><b>Tip:</b> A <code>+</code> at the end of the permissions in <code>ls -l</code> means the file has an ACL. If the command is missing, run <code>sudo apt install acl</code>.</div>
+ </article>
+ <article class="cmd" id="setfacl">
+  <h3>setfacl</h3>
+  <p class="what">Gives one extra user or group access, without changing the owner.</p>
+  <div class="syn"><b>Syntax</b><code>setfacl -m u:user:permissions path   |   setfacl -x u:user path</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Let devuser read this one file</span>
+setfacl -m u:devuser:r report.txt
+ls -l report.txt</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># New files in this folder will give devops read and write</span>
+sudo setfacl -d -m g:devops:rwX /srv/shared</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>-rw-r-----+ 1 student devops 1536 Dec 22 10:18 report.txt</code></pre>
+  <div class="note"><b>Tip:</b> The user also needs <code>x</code> on every parent folder to reach the file. Running <code>chmod</code> later can change the ACL mask and silently reduce the access you gave.</div>
+ </article>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+ <div class="eye">Practice time</div>
+ <h2>Try these yourself</h2>
+ <p class="lead">Write your own answer first, then open the card to compare.</p>
+ <div class="iq">
+  <details class="a"><summary><b>P1</b><span>Create a file called private.txt that only you can read and write.</span></summary><div class="ans"><p>600 means read and write for the owner (4 + 2) and nothing for the group or others.</p>
+<pre><code><span class="c"># Create, protect, check</span>
+touch private.txt
+chmod 600 private.txt
+ls -l private.txt</code></pre>
+</div></details>
+  <details class="a"><summary><b>P2</b><span>Create /srv/shared, where members of the devops group can all work, and other users cannot enter.</span></summary><div class="ans"><p>The first digit, 2, is the setgid bit: new files get the <code>devops</code> group. <code>groupadd -f</code> gives no error if the group already exists.</p>
+<pre><code><span class="c"># Group, folder, owner, permissions</span>
+sudo groupadd -f devops
+sudo mkdir -p /srv/shared
+sudo chgrp devops /srv/shared
+sudo chmod 2770 /srv/shared
+ls -ld /srv/shared</code></pre>
+</div></details>
+  <details class="a"><summary><b>P3</b><span>Give devuser read access to report.txt without changing its owner, group or mode for others. Then remove it.</span></summary><div class="ans"><p>This is the job of an ACL. <code>-m</code> adds the rule and <code>-x</code> removes it.</p>
+<pre><code><span class="c"># Add the rule and check it</span>
+setfacl -m u:devuser:r report.txt
+getfacl report.txt
+<span class="c"># Remove the rule</span>
+setfacl -x u:devuser report.txt</code></pre>
+</div></details>
+ </div>
+</div></section>
+
+<section class="band" id="interview"><div class="wrap">
+ <div class="eye">Interview prep</div>
+ <h2>Interview questions</h2>
+ <p class="lead">Say your answer out loud before you open it.</p>
+ <div class="iq">
+  <details class="a"><summary><b>Q1</b><span>What do 755 and 644 mean, and where do you use them?</span></summary><div class="ans"><p>Read is 4, write is 2 and execute is 1. <b>755</b> is <code>rwxr-xr-x</code>: common for folders and scripts. <b>644</b> is <code>rw-r--r--</code>: common for normal files. Files with secrets should be stricter, such as <b>600</b>.</p></div></details>
+  <details class="a"><summary><b>Q2</b><span>What does execute permission mean on a directory?</span></summary><div class="ans"><p>It lets you <b>enter</b> the folder and reach files inside it. Read (<code>r</code>) lets you list the names. With <code>x</code> but not <code>r</code>, you can open a file if you already know its name. With <code>r</code> but not <code>x</code>, you may see names but cannot open the files.</p></div></details>
+  <details class="a"><summary><b>Q3</b><span>A user lost sudo access after someone ran usermod -G docker on them. What happened and how do you fix it?</span></summary><div class="ans"><p><code>-G</code> without <code>-a</code> replaced all extra groups, so the user is no longer in <code>sudo</code>. From root or another admin account, run <code>usermod -aG sudo username</code>, add any other lost groups, and ask the user to log in again.</p><p>If no admin is left, use the provider's console or recovery mode. Also remember that the <code>docker</code> group gives almost the same power as root.</p></div></details>
+ </div>
+</div></section>
+
+<nav class="band alt" aria-label="Roadmap pages"><div class="wrap pager">
+ <a class="pg" href="04-file-management-commands.html"><span>← Previous</span>File Management Commands</a>
+ <a class="pg mid" href="index.html"><span>Step 5 of 7</span>Back to Roadmap</a>
+ <a class="pg nx" href="06-process-management-commands.html"><span>Next →</span>Process Management Commands</a>
+</div></nav>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>Type every command yourself. Reading is not enough.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="index.html">Linux Roadmap</a> · <a href="../">All topics</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre:not(.out)')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Management Commands · Linux Roadmap</title>
+<meta name="description" content="Process Management Commands for Ubuntu, with simple explanations, examples, sample output, practice tasks and interview questions: ps, top, htop, kill, pkill, jobs, bg, fg, nohup, nice, systemctl, journalctl, free, uptime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Linux Roadmap · Step 6 of 7</div>
+ <h1>Process Management Commands</h1>
+ <p>See what is running, stop it the right way, manage services and read their logs.</p>
+ <div class="by">14 topics · Ubuntu · Vignesh Raveendran, AWS &amp; DevOps trainer</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a> <a href="index.html">Roadmap</a> <a href="#ps">ps</a><a href="#top">top</a><a href="#htop">htop</a><a href="#kill">kill</a><a href="#pkill">pkill</a><a href="#jobs">jobs</a><a href="#bg">bg</a><a href="#fg">fg</a><a href="#nohup">nohup</a><a href="#nice">nice</a><a href="#systemctl">systemctl</a><a href="#journalctl">journalctl</a><a href="#free">free</a><a href="#uptime">uptime</a><a href="#practice">Practice</a><a href="#interview">Interview Qs</a>
+</div></nav>
+
+<section class="band" id="commands"><div class="wrap">
+ <div class="eye">Step 6 · Processes</div>
+ <h2>Commands, one by one</h2>
+ <p class="lead">Examples are for Ubuntu. Names, IP addresses and output are samples, so yours will look different.</p>
+ <div class="danger" role="note"><div class="dl">⚠ Before you practise</div><p>Some commands on this page can delete data or lock you out: <a href="#kill">kill</a>. Use a test machine, not a real server.</p></div>
+ <article class="cmd" id="ps">
+  <h3>ps</h3>
+  <p class="what">Shows a snapshot of running processes.</p>
+  <div class="syn"><b>Syntax</b><code>ps aux   |   ps -ef</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># The 3 processes that use the most memory</span>
+ps aux --sort=-%mem | head -n 4</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Find nginx processes</span>
+ps -ef | grep "[n]ginx"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+postgres    1310  0.4  6.2 412300 248100 ?       Ss   Dec19   4:12 postgres: checkpointer
+student     3120  2.1  4.8 268400 192000 pts/0   S    09:41   0:36 python3 worker.py
+www-data    1206  0.2  1.1  58120  44300 ?       S    Dec19   1:05 nginx: worker process</code></pre>
+  <div class="note"><b>Tip:</b> The brackets in <code>"[n]ginx"</code> stop grep from finding itself in the list. <code>pgrep -a nginx</code> does the same job with less typing.</div>
+ </article>
+ <article class="cmd" id="top">
+  <h3>top</h3>
+  <p class="what">Shows processes and system load live.</p>
+  <div class="syn"><b>Syntax</b><code>top [-b] [-n count] [-u user]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Live view (press q to quit)</span>
+top</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># One snapshot as plain text, good for scripts</span>
+top -b -n 1 | head -n 5</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>top - 10:20:31 up 3 days,  2:14,  1 user,  load average: 0.42, 0.35, 0.30
+Tasks: 118 total,   1 running, 117 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  4.2 us,  1.1 sy,  0.0 ni, 94.5 id,  0.1 wa,  0.0 hi,  0.1 si,  0.0 st
+MiB Mem :   3906.5 total,    412.3 free,   1620.8 used,   1873.4 buff/cache
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   2013.2 avail Mem</code></pre>
+  <div class="note"><b>Tip:</b> Press <code>M</code> to sort by memory, <code>P</code> by CPU and <code>1</code> to see each CPU. A process can show more than 100% CPU, because 100% means one full core.</div>
+ </article>
+ <article class="cmd" id="htop">
+  <h3>htop</h3>
+  <p class="what">A colourful, easier version of top.</p>
+  <div class="syn"><b>Syntax</b><code>htop [-u user]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Install it, then start it</span>
+sudo apt install -y htop
+htop</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Show only one user's processes</span>
+htop -u student</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>  0[||||            12.4%]   Tasks: 62, 118 thr; 1 running
+  1[||               5.8%]   Load average: 0.42 0.35 0.30
+  Mem[|||||||||1.58G/3.81G]  Uptime: 3 days, 02:14:09
+  Swp[               0K/0K]</code></pre>
+  <div class="note"><b>Tip:</b> Press <code>F4</code> to filter, <code>F5</code> for a tree and <code>F9</code> to send a signal. <code>htop</code> may not be installed on production servers, so also learn <code>top</code>.</div>
+ </article>
+ <article class="cmd" id="kill">
+  <h3>kill</h3>
+  <p class="what">Sends a signal to a process, usually to ask it to stop.</p>
+  <div class="syn"><b>Syntax</b><code>kill [-signal] PID</code></div>
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p><b>kill -9 is the last option, not the first.</b> The process ends immediately, so it cannot save data, finish writing files or remove lock files. For a database, this can mean a long recovery. Use plain <code>kill</code> first, wait, and check the PID before you use <code>-9</code>.</p></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Ask process 2417 to stop, then check that it is gone</span>
+kill 2417
+ps -p 2417</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Only if it still runs after 10 seconds, force it</span>
+kill 2417
+sleep 10
+kill -0 2417 2&gt;/dev/null &amp;&amp; kill -9 2417</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>    PID TTY          TIME CMD</code></pre>
+  <div class="note"><b>Tip:</b> Only the header in the output means the process has ended. Signal 0 (<code>kill -0</code>) sends nothing: it just checks that the process exists.</div>
+ </article>
+ <article class="cmd" id="pkill">
+  <h3>pkill</h3>
+  <p class="what">Stops processes by name instead of by PID.</p>
+  <div class="syn"><b>Syntax</b><code>pkill [-f] [-u user] pattern</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># See what matches first, then stop it</span>
+pgrep -af "worker.py"
+pkill -f "worker.py"</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Stop only your own processes named exactly "sleep"</span>
+pkill -u "$USER" -x sleep</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>3120 python3 worker.py</code></pre>
+  <div class="note"><b>Tip:</b> <code>pkill</code> matches part of a name, so <code>pkill java</code> stops every Java app on the server. Always run <code>pgrep -a</code> with the same pattern first.</div>
+ </article>
+ <article class="cmd" id="jobs">
+  <h3>jobs</h3>
+  <p class="what">Lists the commands you started in the background of this terminal.</p>
+  <div class="syn"><b>Syntax</b><code>jobs [-l] [-r]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Start two background jobs and list them with PIDs</span>
+sleep 300 &amp;
+sleep 400 &amp;
+jobs -l</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Show only the jobs that are running</span>
+jobs -r</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>[1]-  4101 Running                 sleep 300 &amp;
+[2]+  4102 Running                 sleep 400 &amp;</code></pre>
+  <div class="note"><b>Tip:</b> <code>jobs</code> knows only about the current terminal. To see processes from other sessions, use <code>ps</code>. The <code>+</code> marks the default job for <code>fg</code> and <code>bg</code>.</div>
+ </article>
+ <article class="cmd" id="bg">
+  <h3>bg</h3>
+  <p class="what">Continues a paused job in the background.</p>
+  <div class="syn"><b>Syntax</b><code>bg [%job]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Start a script, press Ctrl+Z to pause it, then run bg</span>
+./backup.sh
+bg</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Continue job number 2</span>
+bg %2</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>^Z
+[1]+  Stopped                 ./backup.sh
+[1]+ ./backup.sh &amp;</code></pre>
+  <div class="note"><b>Tip:</b> <code>Ctrl + Z</code> pauses a program, it does not end it. Many people think it closed, but it still uses memory. Check with <code>jobs</code>.</div>
+ </article>
+ <article class="cmd" id="fg">
+  <h3>fg</h3>
+  <p class="what">Brings a background job back to the front of your terminal.</p>
+  <div class="syn"><b>Syntax</b><code>fg [%job]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Bring back the most recent job</span>
+fg</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Bring back job number 1</span>
+fg %1</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>./backup.sh</code></pre>
+  <div class="note"><b>Tip:</b> Use the job number with <code>%</code>, not the PID. Once the job is in front, <code>Ctrl + C</code> can stop it.</div>
+ </article>
+ <article class="cmd" id="nohup">
+  <h3>nohup</h3>
+  <p class="what">Keeps a command running after you close the terminal.</p>
+  <div class="syn"><b>Syntax</b><code>nohup command &gt; logfile 2&gt;&amp;1 &amp;</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Run a script in the background and save its output</span>
+nohup ./backup.sh &gt; backup.log 2&gt;&amp;1 &amp;</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Also save the PID, so you can stop it later</span>
+nohup python3 worker.py &gt; worker.log 2&gt;&amp;1 &amp;
+echo $! &gt; worker.pid</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>[1] 4230</code></pre>
+  <div class="note"><b>Tip:</b> If you do not redirect the output, it goes to a file called <code>nohup.out</code>. For a real service, use systemd: it restarts the app and starts it at boot.</div>
+ </article>
+ <article class="cmd" id="nice">
+  <h3>nice</h3>
+  <p class="what">Starts a command with a lower or higher CPU priority.</p>
+  <div class="syn"><b>Syntax</b><code>nice -n value command</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Compress logs with low priority</span>
+nice -n 10 tar -czf logs.tar.gz logs/</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Change a process that is already running</span>
+sudo renice -n 5 -p 4230</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>4230 (process ID) old priority 0, new priority 5</code></pre>
+  <div class="note"><b>Tip:</b> The scale goes from -20 (most important) to 19 (least important). A higher number means the process is "nicer" to others. Only root can go below 0.</div>
+ </article>
+ <article class="cmd" id="systemctl">
+  <h3>systemctl</h3>
+  <p class="what">Starts, stops and checks services.</p>
+  <div class="syn"><b>Syntax</b><code>systemctl action service</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Is nginx running?</span>
+systemctl status nginx --no-pager</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Start it now, and also at every boot</span>
+sudo systemctl enable --now nginx</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-12-19 08:06:12 UTC; 3 days ago
+   Main PID: 1204 (nginx)</code></pre>
+  <div class="note"><b>Tip:</b> <code>start</code> works only until the next reboot, and <code>enable</code> alone does not start the service now. After you edit a service file, run <code>sudo systemctl daemon-reload</code>.</div>
+ </article>
+ <article class="cmd" id="journalctl">
+  <h3>journalctl</h3>
+  <p class="what">Reads the logs collected by systemd.</p>
+  <div class="syn"><b>Syntax</b><code>journalctl [-u service] [-n lines] [-f] [--since time]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Last 2 log lines of nginx</span>
+sudo journalctl -u nginx -n 2 --no-pager</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Only errors from the last hour</span>
+sudo journalctl -p err --since "1 hour ago"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Dec 19 08:06:12 web01 systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+Dec 19 08:06:12 web01 systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server.</code></pre>
+  <div class="note"><b>Tip:</b> Use <code>-f</code> to follow live and <code>-b</code> to see logs since the last boot. Some apps write to their own files in <code>/var/log</code>, so check there too.</div>
+ </article>
+ <article class="cmd" id="free">
+  <h3>free</h3>
+  <p class="what">Shows how much memory is used and available.</p>
+  <div class="syn"><b>Syntax</b><code>free [-h] [-s seconds] [-c count]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Memory in GB and MB</span>
+free -h</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Repeat every 5 seconds, 3 times</span>
+free -h -s 5 -c 3</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.6Gi       412Mi       2.0Mi       1.8Gi       2.0Gi
+Swap:             0B          0B          0B</code></pre>
+  <div class="note"><b>Tip:</b> Look at <b>available</b>, not <b>free</b>. Linux uses spare memory as a file cache and gives it back when programs need it.</div>
+ </article>
+ <article class="cmd" id="uptime">
+  <h3>uptime</h3>
+  <p class="what">Shows how long the system has been running, and its load.</p>
+  <div class="syn"><b>Syntax</b><code>uptime [-p] [-s]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Running time and load average</span>
+uptime</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Compare the load with the number of CPUs</span>
+uptime
+nproc</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code> 10:24:18 up 3 days,  2:18,  1 user,  load average: 0.42, 0.35, 0.30</code></pre>
+  <div class="note"><b>Tip:</b> The three load numbers are averages for 1, 5 and 15 minutes. A load of 4 is fine on 8 CPUs, but high on 1 CPU.</div>
+ </article>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+ <div class="eye">Practice time</div>
+ <h2>Try these yourself</h2>
+ <p class="lead">Write your own answer first, then open the card to compare.</p>
+ <div class="iq">
+  <details class="a"><summary><b>P1</b><span>Start sleep 500 in the background, find its PID, and stop it.</span></summary><div class="ans"><p><code>$!</code> holds the PID of the last background command, so you do not have to search for it.</p>
+<pre><code><span class="c"># Start, check, stop, check again</span>
+sleep 500 &amp;
+ps -p $!
+kill $!
+jobs</code></pre>
+</div></details>
+  <details class="a"><summary><b>P2</b><span>Show the 5 processes that use the most CPU.</span></summary><div class="ans"><p>The first line is the header, so ask for 6 lines.</p>
+<pre><code><span class="c"># Sort by CPU, highest first</span>
+ps aux --sort=-%cpu | head -n 6</code></pre>
+</div></details>
+  <details class="a"><summary><b>P3</b><span>Check that the ssh service is running, see if it starts at boot, and read its last 20 log lines.</span></summary><div class="ans"><p>On newer Ubuntu versions, SSH can be started by <code>ssh.socket</code>. If the service shows "disabled", also check <code>systemctl is-enabled ssh.socket</code>.</p>
+<pre><code><span class="c"># State, boot setting, logs</span>
+systemctl is-active ssh
+systemctl is-enabled ssh
+sudo journalctl -u ssh -n 20 --no-pager</code></pre>
+</div></details>
+ </div>
+</div></section>
+
+<section class="band" id="interview"><div class="wrap">
+ <div class="eye">Interview prep</div>
+ <h2>Interview questions</h2>
+ <p class="lead">Say your answer out loud before you open it.</p>
+ <div class="iq">
+  <details class="a"><summary><b>Q1</b><span>What is the difference between kill and kill -9?</span></summary><div class="ans"><p>Plain <code>kill</code> sends <b>SIGTERM</b> (15). The program can catch it, save its work and close properly. <code>kill -9</code> sends <b>SIGKILL</b>, which the program cannot catch, so there is no clean-up.</p><p>Use SIGTERM first, wait, and use SIGKILL only when the process does not respond.</p></div></details>
+  <details class="a"><summary><b>Q2</b><span>What is a zombie process, and how do you remove it?</span></summary><div class="ans"><p>It has already ended, but its parent has not read its exit status, so an entry stays in the process table with state <code>Z</code>. It uses no CPU and almost no memory.</p><p>You cannot kill it, because it is already dead. Find the parent with <code>ps -o ppid= -p PID</code>, then fix or restart the parent.</p></div></details>
+  <details class="a"><summary><b>Q3</b><span>The load average is 12 on a 4-CPU server, but CPU use is low. What is happening?</span></summary><div class="ans"><p>On Linux, load also counts processes that wait for disk or network storage (state <code>D</code>). So the likely cause is slow I/O, not CPU.</p><p>Check the <code>wa</code> value in <code>top</code>, list waiting processes with <code>ps -eo state,pid,cmd | grep "^D"</code>, and look at disks with <code>iostat -x 1</code> from the <code>sysstat</code> package.</p></div></details>
+ </div>
+</div></section>
+
+<nav class="band alt" aria-label="Roadmap pages"><div class="wrap pager">
+ <a class="pg" href="05-permission-management-commands.html"><span>← Previous</span>Permission Management Commands</a>
+ <a class="pg mid" href="index.html"><span>Step 6 of 7</span>Back to Roadmap</a>
+ <a class="pg nx" href="07-advanced-shell-scripting.html"><span>Next →</span>Advanced Commands and Shell Scripting</a>
+</div></nav>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>Type every command yourself. Reading is not enough.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="index.html">Linux Roadmap</a> · <a href="../">All topics</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre:not(.out)')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>

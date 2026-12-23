@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Networking Commands · Linux Roadmap</title>
+<meta name="description" content="Networking Commands for Ubuntu, with simple explanations, examples, sample output, practice tasks and interview questions: ip a, ip route, ping, ss, curl, wget, dig, traceroute, nc, ssh, scp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Linux Roadmap · Step 2 of 7</div>
+ <h1>Networking Commands</h1>
+ <p>Check addresses, routes, ports and DNS, call web servers, and work on remote machines.</p>
+ <div class="by">11 topics · Ubuntu · Vignesh Raveendran, AWS &amp; DevOps trainer</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a> <a href="index.html">Roadmap</a> <a href="#ip-a">ip a</a><a href="#ip-route">ip route</a><a href="#ping">ping</a><a href="#ss">ss</a><a href="#curl">curl</a><a href="#wget">wget</a><a href="#dig">dig</a><a href="#traceroute">traceroute</a><a href="#nc">nc</a><a href="#ssh">ssh</a><a href="#scp">scp</a><a href="#practice">Practice</a><a href="#interview">Interview Qs</a>
+</div></nav>
+
+<section class="band" id="commands"><div class="wrap">
+ <div class="eye">Step 2 · Networking</div>
+ <h2>Commands, one by one</h2>
+ <p class="lead">Examples are for Ubuntu. Names, IP addresses and output are samples, so yours will look different.</p>
+ <article class="cmd" id="ip-a">
+  <h3>ip a</h3>
+  <p class="what">Shows the network interfaces and IP addresses of your machine.</p>
+  <div class="syn"><b>Syntax</b><code>ip [-br] [-4] address [show dev interface]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Full details for every interface (ip a = ip address)</span>
+ip a</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Short view: one line for each interface</span>
+ip -br a</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>lo               UNKNOWN        127.0.0.1/8 ::1/128
+ens5             UP             10.0.1.15/24 fe80::200:5eff:fe00:530f/64</code></pre>
+  <div class="note"><b>Tip:</b> An address added with <code>ip addr add</code> disappears after a reboot. On Ubuntu servers, permanent settings usually live in Netplan files under <code>/etc/netplan/</code>.</div>
+ </article>
+ <article class="cmd" id="ip-route">
+  <h3>ip route</h3>
+  <p class="what">Shows which path your traffic takes to reach other networks.</p>
+  <div class="syn"><b>Syntax</b><code>ip route [get address]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show the routing table</span>
+ip route</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Which path is used for this one address?</span>
+ip route get 192.0.2.10</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>default via 10.0.1.1 dev ens5 proto dhcp src 10.0.1.15 metric 100
+10.0.1.0/24 dev ens5 proto kernel scope link src 10.0.1.15 metric 100</code></pre>
+  <div class="note"><b>Tip:</b> The <code>default</code> line is your gateway. If it is missing, you can reach machines on your own network but not the internet.</div>
+ </article>
+ <article class="cmd" id="ping">
+  <h3>ping</h3>
+  <p class="what">Checks if another machine replies, and how long the reply takes.</p>
+  <div class="syn"><b>Syntax</b><code>ping [-c count] host</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Send 3 packets and stop</span>
+ping -c 3 10.0.1.20</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Use a name instead of an IP to test DNS as well</span>
+ping -c 3 example.com</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>PING 10.0.1.20 (10.0.1.20) 56(84) bytes of data.
+64 bytes from 10.0.1.20: icmp_seq=1 ttl=64 time=0.412 ms
+64 bytes from 10.0.1.20: icmp_seq=2 ttl=64 time=0.380 ms
+64 bytes from 10.0.1.20: icmp_seq=3 ttl=64 time=0.411 ms
+
+--- 10.0.1.20 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2041ms
+rtt min/avg/max/mdev = 0.380/0.401/0.412/0.014 ms</code></pre>
+  <div class="note"><b>Tip:</b> No reply does not always mean the server is down. Many firewalls and AWS security groups block ping, so also test the real port with <code>nc</code>.</div>
+ </article>
+ <article class="cmd" id="ss">
+  <h3>ss</h3>
+  <p class="what">Lists open ports and network connections on your machine.</p>
+  <div class="syn"><b>Syntax</b><code>ss [options]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Listening TCP and UDP ports, with the program name</span>
+sudo ss -tulpn</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># TCP connections that are active now</span>
+ss -tn state established</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+tcp   LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=1204,fd=6))
+tcp   LISTEN 0      200        127.0.0.1:5432      0.0.0.0:*    users:(("postgres",pid=1310,fd=6))</code></pre>
+  <div class="note"><b>Tip:</b> <code>127.0.0.1</code> means only this machine can connect. <code>0.0.0.0</code> means the program listens on all IPv4 addresses. Without <code>sudo</code>, you may not see the program names.</div>
+ </article>
+ <article class="cmd" id="curl">
+  <h3>curl</h3>
+  <p class="what">Sends a request to a URL and prints the response.</p>
+  <div class="syn"><b>Syntax</b><code>curl [options] URL</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show only the response headers</span>
+curl -I https://example.com</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Print only the status code of a local health check</span>
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/health</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>HTTP/2 200
+content-type: text/html
+date: Tue, 22 Dec 2026 10:20:05 GMT</code></pre>
+  <div class="note"><b>Tip:</b> Add <code>-L</code> to follow redirects. In scripts add <code>-f</code>, because without it curl reports success even when the server returns a 404 or 500 page.</div>
+ </article>
+ <article class="cmd" id="wget">
+  <h3>wget</h3>
+  <p class="what">Downloads a file from a URL and saves it to disk.</p>
+  <div class="syn"><b>Syntax</b><code>wget [options] URL</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Download and choose the file name</span>
+wget -O app.tar.gz https://example.com/files/app.tar.gz</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Continue a download that stopped halfway</span>
+wget -c https://example.com/files/app.tar.gz</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Resolving example.com (example.com)... 192.0.2.10
+Connecting to example.com (example.com)|192.0.2.10|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 5242880 (5.0M) [application/gzip]
+Saving to: ‘app.tar.gz’</code></pre>
+  <div class="note"><b>Tip:</b> Running the same download twice does not replace the first file. You get a second one called <code>app.tar.gz.1</code>, unless you use <code>-O</code>.</div>
+ </article>
+ <article class="cmd" id="dig">
+  <h3>dig</h3>
+  <p class="what">Asks a DNS server which address belongs to a name.</p>
+  <div class="syn"><b>Syntax</b><code>dig [@server] name [type] [+short]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Only the answer, nothing else</span>
+dig +short app.example.com</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Mail records, asking one specific DNS server</span>
+dig @10.0.0.2 example.com MX +noall +answer</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>192.0.2.10</code></pre>
+  <div class="note"><b>Tip:</b> If <code>dig</code> is missing, install it with <code>sudo apt install bind9-dnsutils</code>. An empty <code>+short</code> answer means no record of that type was returned, so run it again without <code>+short</code> to see the status.</div>
+ </article>
+ <article class="cmd" id="traceroute">
+  <h3>traceroute</h3>
+  <p class="what">Shows each router your traffic passes on the way to a host.</p>
+  <div class="syn"><b>Syntax</b><code>traceroute [-n] [-T -p port] host</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show IPs only, without slow name lookups</span>
+traceroute -n 203.0.113.10</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Use TCP port 443, which firewalls often allow</span>
+sudo traceroute -T -p 443 example.com</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>traceroute to 203.0.113.10 (203.0.113.10), 30 hops max, 60 byte packets
+ 1  10.0.1.1  0.512 ms  0.498 ms  0.487 ms
+ 2  198.51.100.1  2.104 ms  2.087 ms  2.066 ms
+ 3  * * *
+ 4  203.0.113.10  9.871 ms  9.842 ms  9.830 ms</code></pre>
+  <div class="note"><b>Tip:</b> <code>* * *</code> in the middle is normal: that router simply does not answer. Worry only if every line after it is also stars. Install it with <code>sudo apt install traceroute</code>.</div>
+ </article>
+ <article class="cmd" id="nc">
+  <h3>nc</h3>
+  <p class="what">Tests if a TCP or UDP port is open (the name is short for netcat).</p>
+  <div class="syn"><b>Syntax</b><code>nc [-z] [-v] [-w seconds] host port</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Can I reach the database port? Give up after 3 seconds</span>
+nc -zv -w 3 10.0.2.20 5432</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Listen on port 9000 to test a firewall rule (Ctrl+C to stop)</span>
+nc -l 9000</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Connection to 10.0.2.20 5432 port [tcp/postgresql] succeeded!</code></pre>
+  <div class="note"><b>Tip:</b> "Connection refused" usually means you reached the server but nothing listens on that port. A timeout usually means a firewall or security group is dropping the traffic.</div>
+ </article>
+ <article class="cmd" id="ssh">
+  <h3>ssh</h3>
+  <p class="what">Opens a secure terminal on a remote machine.</p>
+  <div class="syn"><b>Syntax</b><code>ssh [-i key] [-p port] user@host</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Log in to a remote server</span>
+ssh student@192.0.2.10</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Use a chosen key file and a different port</span>
+ssh -i ~/.ssh/lab_key -p 2222 student@192.0.2.10</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-49-generic x86_64)
+
+Last login: Mon Dec 21 18:02:44 2026 from 198.51.100.7
+student@web01:~$</code></pre>
+  <div class="note"><b>Tip:</b> SSH ignores a private key that other users can read, so run <code>chmod 600 ~/.ssh/lab_key</code>. Never open port 22 to the whole internet: use a VPN, a tunnel or AWS Session Manager.</div>
+ </article>
+ <article class="cmd" id="scp">
+  <h3>scp</h3>
+  <p class="what">Copies files between machines over SSH.</p>
+  <div class="syn"><b>Syntax</b><code>scp [-r] [-P port] source destination</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Upload one file to the server</span>
+scp report.txt student@192.0.2.10:/tmp/</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Download a whole folder</span>
+scp -r student@192.0.2.10:/var/www/html ./html-backup</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>report.txt                          100%   12KB   1.4MB/s   00:00</code></pre>
+  <div class="note"><b>Tip:</b> Do not forget the colon after the host. Without it, scp just makes a local file named <code>student@192.0.2.10</code>. Also, the port option is a capital <code>-P</code> here.</div>
+ </article>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+ <div class="eye">Practice time</div>
+ <h2>Try these yourself</h2>
+ <p class="lead">Write your own answer first, then open the card to compare.</p>
+ <div class="iq">
+  <details class="a"><summary><b>P1</b><span>Find your machine's IP address and its default gateway.</span></summary><div class="ans"><p>The IP is on the interface line that says UP. The gateway is the address after <code>default via</code>.</p>
+<pre><code><span class="c"># IP address in short form</span>
+ip -br a
+<span class="c"># Gateway line only</span>
+ip route show default</code></pre>
+</div></details>
+  <details class="a"><summary><b>P2</b><span>Find which program is using port 80.</span></summary><div class="ans"><p>The last column shows the program name and its PID. No line means nothing is listening on port 80.</p>
+<pre><code><span class="c"># Show only listening TCP sockets on port 80</span>
+sudo ss -tlnp "sport = :80"</code></pre>
+</div></details>
+  <details class="a"><summary><b>P3</b><span>Test app.example.com in three steps: DNS, port, then HTTP.</span></summary><div class="ans"><p>Going in this order tells you which layer is broken. <code>app.example.com</code> is only a placeholder, so replace it with a site you own.</p>
+<pre><code><span class="c"># 1. Does the name resolve?</span>
+dig +short app.example.com
+<span class="c"># 2. Is the port reachable?</span>
+nc -zv -w 3 app.example.com 443
+<span class="c"># 3. Does the web server answer?</span>
+curl -I https://app.example.com</code></pre>
+</div></details>
+ </div>
+</div></section>
+
+<section class="band" id="interview"><div class="wrap">
+ <div class="eye">Interview prep</div>
+ <h2>Interview questions</h2>
+ <p class="lead">Say your answer out loud before you open it.</p>
+ <div class="iq">
+  <details class="a"><summary><b>Q1</b><span>A website does not open. How do you investigate from a Linux terminal?</span></summary><div class="ans"><p>Work from the bottom up and stop where it fails:</p><p>1) <code>ip a</code> and <code>ip route</code>: do I have an address and a gateway? 2) <code>dig</code>: does the name resolve? 3) <code>nc -zv host 443</code>: is the port reachable? 4) <code>curl -I</code>: what status code comes back?</p><p>On the server itself, use <code>ss -tulpn</code> to see if the web server is listening, then read its logs.</p></div></details>
+  <details class="a"><summary><b>Q2</b><span>What is the difference between "Connection refused" and "Connection timed out"?</span></summary><div class="ans"><p><b>Refused:</b> the packet arrived and got a quick "no". Usually the service is stopped or uses another port. <b>Timed out:</b> no reply came back. Usually a firewall, security group or routing problem.</p></div></details>
+  <details class="a"><summary><b>Q3</b><span>An app works with curl on the server itself, but not from another machine. What do you check?</span></summary><div class="ans"><p>First run <code>sudo ss -tlnp</code>. If the app listens on <code>127.0.0.1</code>, only the server can reach it. Change the app to listen on the private IP or <code>0.0.0.0</code>.</p><p>If the listen address is already correct, check the host firewall (<code>sudo ufw status</code>) and then the cloud security group.</p></div></details>
+ </div>
+</div></section>
+
+<nav class="band alt" aria-label="Roadmap pages"><div class="wrap pager">
+ <a class="pg" href="01-basic-commands.html"><span>← Previous</span>Basic Commands</a>
+ <a class="pg mid" href="index.html"><span>Step 2 of 7</span>Back to Roadmap</a>
+ <a class="pg nx" href="03-storage-commands.html"><span>Next →</span>Storage Commands</a>
+</div></nav>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>Type every command yourself. Reading is not enough.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="index.html">Linux Roadmap</a> · <a href="../">All topics</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre:not(.out)')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>

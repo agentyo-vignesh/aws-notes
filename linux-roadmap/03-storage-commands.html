@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage Commands · Linux Roadmap</title>
+<meta name="description" content="Storage Commands for Ubuntu, with simple explanations, examples, sample output, practice tasks and interview questions: df, du, lsblk, blkid, mount, umount, fdisk -l, mkfs, /etc/fstab, LVM basics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Linux Roadmap · Step 3 of 7</div>
+ <h1>Storage Commands</h1>
+ <p>See what fills a disk, prepare a new one, mount it, and keep it mounted after a reboot.</p>
+ <div class="by">10 topics · Ubuntu · Vignesh Raveendran, AWS &amp; DevOps trainer</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a> <a href="index.html">Roadmap</a> <a href="#df">df</a><a href="#du">du</a><a href="#lsblk">lsblk</a><a href="#blkid">blkid</a><a href="#mount">mount</a><a href="#umount">umount</a><a href="#fdisk-l">fdisk -l</a><a href="#mkfs">mkfs</a><a href="#etc-fstab">/etc/fstab</a><a href="#lvm-basics">LVM basics</a><a href="#practice">Practice</a><a href="#interview">Interview Qs</a>
+</div></nav>
+
+<section class="band" id="commands"><div class="wrap">
+ <div class="eye">Step 3 · Storage</div>
+ <h2>Commands, one by one</h2>
+ <p class="lead">Examples are for Ubuntu. Names, IP addresses and output are samples, so yours will look different.</p>
+ <div class="danger" role="note"><div class="dl">⚠ Before you practise</div><p>Some commands on this page can delete data or lock you out: <a href="#fdisk-l">fdisk -l</a>, <a href="#mkfs">mkfs</a>, <a href="#etc-fstab">/etc/fstab</a>, <a href="#lvm-basics">LVM basics</a>. Use a test machine, not a real server.</p></div>
+ <article class="cmd" id="df">
+  <h3>df</h3>
+  <p class="what">Shows how much space is used and free on each mounted filesystem.</p>
+  <div class="syn"><b>Syntax</b><code>df [-h] [-i] [path]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Sizes in GB and MB</span>
+df -h</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Check inodes (the number of files), not space</span>
+df -i /</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        19G  7.4G   12G  39% /
+tmpfs           2.0G     0  2.0G   0% /dev/shm
+/dev/nvme1n1     49G   21G   26G  45% /data</code></pre>
+  <div class="note"><b>Tip:</b> A disk can report "No space left on device" while <code>df -h</code> still shows free space. Check <code>df -i</code>: millions of tiny files can use up all the inodes.</div>
+ </article>
+ <article class="cmd" id="du">
+  <h3>du</h3>
+  <p class="what">Shows how much space a file or folder uses.</p>
+  <div class="syn"><b>Syntax</b><code>du [-s] [-h] [--max-depth=N] path</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Total size of one folder</span>
+sudo du -sh /var/log</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Size of each folder in /var, biggest at the bottom</span>
+sudo du -h --max-depth=1 /var | sort -h</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>4.0K	/var/tmp
+212M	/var/log
+340M	/var/cache
+1.1G	/var/lib
+1.7G	/var</code></pre>
+  <div class="note"><b>Tip:</b> Use <code>sort -h</code> with <code>du -h</code>. A normal <code>sort -n</code> puts 900M after 2G, because it ignores the letters.</div>
+ </article>
+ <article class="cmd" id="lsblk">
+  <h3>lsblk</h3>
+  <p class="what">Lists disks and partitions as a tree.</p>
+  <div class="syn"><b>Syntax</b><code>lsblk [-f] [device]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Disks, partitions and where they are mounted</span>
+lsblk</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Also show filesystem type and UUID</span>
+lsblk -f</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>NAME         MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+nvme0n1      259:0    0   20G  0 disk
+├─nvme0n1p1  259:1    0   19G  0 part /
+└─nvme0n1p15 259:2    0  106M  0 part /boot/efi
+nvme1n1      259:3    0   50G  0 disk</code></pre>
+  <div class="note"><b>Tip:</b> A disk with no mount point, like <code>nvme1n1</code> here, is not always empty. Check <code>lsblk -f</code> for a filesystem before you use it.</div>
+ </article>
+ <article class="cmd" id="blkid">
+  <h3>blkid</h3>
+  <p class="what">Shows the UUID and filesystem type of each block device.</p>
+  <div class="syn"><b>Syntax</b><code>sudo blkid [device]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show one device</span>
+sudo blkid /dev/nvme1n1</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Print only the UUID, useful for /etc/fstab</span>
+sudo blkid -s UUID -o value /dev/nvme1n1</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>/dev/nvme1n1: UUID="11111111-2222-3333-4444-555555555555" BLOCK_SIZE="4096" TYPE="ext4"</code></pre>
+  <div class="note"><b>Tip:</b> No output usually means the disk has no filesystem yet. Run it with <code>sudo</code>, because a normal user can get old or missing results.</div>
+ </article>
+ <article class="cmd" id="mount">
+  <h3>mount</h3>
+  <p class="what">Attaches a filesystem to a folder so you can use it.</p>
+  <div class="syn"><b>Syntax</b><code>sudo mount device folder</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Create the folder, then mount the disk on it</span>
+sudo mkdir -p /data
+sudo mount /dev/nvme1n1 /data</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Check what is mounted on /data</span>
+findmnt /data</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>TARGET SOURCE       FSTYPE OPTIONS
+/data  /dev/nvme1n1 ext4   rw,relatime</code></pre>
+  <div class="note"><b>Tip:</b> A manual mount is gone after a reboot. Also, if the folder already has files, they are hidden (not deleted) until you unmount.</div>
+ </article>
+ <article class="cmd" id="umount">
+  <h3>umount</h3>
+  <p class="what">Safely detaches a filesystem from its folder.</p>
+  <div class="syn"><b>Syntax</b><code>sudo umount folder</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Detach /data</span>
+sudo umount /data</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># See which programs are still using /data</span>
+sudo lsof +f -- /data</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>umount: /data: target is busy.</code></pre>
+  <div class="note"><b>Tip:</b> The command is <code>umount</code>, not "unmount". The "target is busy" error above often means your own terminal is inside the folder, so run <code>cd ~</code> and try again.</div>
+ </article>
+ <article class="cmd" id="fdisk-l">
+  <h3>fdisk -l</h3>
+  <p class="what">Lists disks and their partition tables.</p>
+  <div class="syn"><b>Syntax</b><code>sudo fdisk -l [device]</code></div>
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p><b>Do not forget the -l.</b> <code>fdisk -l</code> only reads. <code>fdisk /dev/...</code> without <code>-l</code> opens a partition editor, and pressing <code>w</code> there writes your changes to the disk. On the wrong disk, that can make all its data unreachable. If you opened it by mistake, press <code>q</code> to quit without saving.</p></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># List every disk</span>
+sudo fdisk -l</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># List only one disk</span>
+sudo fdisk -l /dev/nvme1n1</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>Disk /dev/nvme1n1: 50 GiB, 53687091200 bytes, 104857600 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 4096 bytes / 4096 bytes</code></pre>
+  <div class="note"><b>Tip:</b> To find a disk quickly, start with <code>lsblk</code>, which is easier to read. Use <code>fdisk -l</code> when you need sector or partition details.</div>
+ </article>
+ <article class="cmd" id="mkfs">
+  <h3>mkfs</h3>
+  <p class="what">Creates a new, empty filesystem on a disk or partition.</p>
+  <div class="syn"><b>Syntax</b><code>sudo mkfs.TYPE [-L label] device</code></div>
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p><b>mkfs makes the existing data on the device unreachable.</b> There is no undo. Check the device name with <code>lsblk -f</code> first, make sure it has no filesystem you need, and take a backup or snapshot if you have any doubt.</p></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Look first: the disk must have no FSTYPE and no mount point</span>
+lsblk -f /dev/nvme1n1
+<span class="c"># Then create an ext4 filesystem on the NEW disk</span>
+sudo mkfs.ext4 /dev/nvme1n1</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># XFS filesystem with a label, on another new disk</span>
+sudo mkfs.xfs -L appdata /dev/nvme2n1</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Creating filesystem with 13107200 4k blocks and 3276800 inodes
+Filesystem UUID: 11111111-2222-3333-4444-555555555555
+Allocating group tables: done
+Writing inode tables: done
+Creating journal (65536 blocks): done
+Writing superblocks and filesystem accounting information: done</code></pre>
+  <div class="note"><b>Tip:</b> Device names can change after a reboot, so <code>nvme1n1</code> today may be another disk tomorrow. Check the size in <code>lsblk</code> every time.</div>
+ </article>
+ <article class="cmd" id="etc-fstab">
+  <h3>/etc/fstab</h3>
+  <p class="what">A file that tells Linux which filesystems to mount at boot.</p>
+  <div class="syn"><b>Syntax</b><code>UUID=value  mount-point  type  options  dump  pass</code></div>
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p><b>A wrong line in /etc/fstab can stop the server from booting.</b> Take a backup copy, add <code>nofail</code> for data disks, and always run the test in Example 2 before you reboot.</p></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Back up the file, then open it</span>
+sudo cp /etc/fstab /etc/fstab.bak
+sudo nano /etc/fstab
+<span class="c"># Add one line like this (without the # sign):</span>
+<span class="c"># UUID=11111111-2222-3333-4444-555555555555  /data  ext4  defaults,nofail  0  2</span></code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Test before you reboot</span>
+sudo findmnt --verify
+sudo systemctl daemon-reload
+sudo mount -a</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>Success, no errors or warnings detected</code></pre>
+  <div class="note"><b>Tip:</b> Use the UUID, not <code>/dev/nvme1n1</code>. Get the value with <code>sudo blkid</code>.</div>
+ </article>
+ <article class="cmd" id="lvm-basics">
+  <h3>LVM basics</h3>
+  <p class="what">Joins disks into one flexible pool, so you can create volumes and grow them later.</p>
+  <div class="syn"><b>Syntax</b><code>pvcreate disk → vgcreate group disk → lvcreate -n name -L size group</code></div>
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p><b>Use only empty disks.</b> <code>pvcreate</code> takes over the whole device. Check with <code>lsblk -f</code> first, and never answer "y" to a "Wipe it?" question unless you are sure.</p></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Disk -&gt; physical volume -&gt; volume group -&gt; logical volume</span>
+sudo pvcreate /dev/nvme1n1
+sudo vgcreate vg_data /dev/nvme1n1
+sudo lvcreate -n lv_app -L 20G vg_data</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Later: add 10 GB and grow the filesystem in one step</span>
+sudo lvextend -r -L +10G /dev/vg_data/lv_app</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>  Physical volume "/dev/nvme1n1" successfully created.
+  Volume group "vg_data" successfully created
+  Logical volume "lv_app" created.</code></pre>
+  <div class="note"><b>Tip:</b> A new logical volume still needs a filesystem and a mount. When you extend it, do not forget <code>-r</code>: without it the volume grows, but <code>df -h</code> shows the old size.</div>
+ </article>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+ <div class="eye">Practice time</div>
+ <h2>Try these yourself</h2>
+ <p class="lead">Write your own answer first, then open the card to compare.</p>
+ <div class="iq">
+  <details class="a"><summary><b>P1</b><span>Find the three biggest folders directly inside /var.</span></summary><div class="ans"><p><code>-x</code> keeps du on one filesystem. The last line is the total for /var itself, so take 4 lines.</p>
+<pre><code><span class="c"># Three biggest folders plus the total</span>
+sudo du -xh --max-depth=1 /var | sort -h | tail -n 4</code></pre>
+</div></details>
+  <details class="a"><summary><b>P2</b><span>Print the UUID and filesystem type of the disk that holds your root folder.</span></summary><div class="ans"><p><code>findmnt</code> can answer directly, so you do not need to know the device name.</p>
+<pre><code><span class="c"># -n hides the header, -o picks the columns</span>
+findmnt -no UUID,FSTYPE /</code></pre>
+</div></details>
+  <details class="a"><summary><b>P3</b><span>You attached a new, empty 50 GB disk. Write the steps to use it at /data after every reboot.</span></summary><div class="ans">
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p>Do this only on a practice machine. <code>mkfs</code> destroys existing data, and a bad <code>/etc/fstab</code> line can stop the server from booting.</p></div>
+<p>After these commands, add the UUID line to <code>/etc/fstab</code> with <code>nofail</code>, then test it with <code>sudo findmnt --verify</code> and <code>sudo mount -a</code>.</p>
+<pre><code><span class="c"># 1. Find the new disk and confirm it is empty</span>
+lsblk -f
+<span class="c"># 2. Create a filesystem (check the name twice!)</span>
+sudo mkfs.ext4 /dev/nvme1n1
+<span class="c"># 3. Mount it</span>
+sudo mkdir -p /data
+sudo mount /dev/nvme1n1 /data
+<span class="c"># 4. Back up fstab and get the UUID for the new line</span>
+sudo cp /etc/fstab /etc/fstab.bak
+sudo blkid -s UUID -o value /dev/nvme1n1</code></pre>
+</div></details>
+ </div>
+</div></section>
+
+<section class="band" id="interview"><div class="wrap">
+ <div class="eye">Interview prep</div>
+ <h2>Interview questions</h2>
+ <p class="lead">Say your answer out loud before you open it.</p>
+ <div class="iq">
+  <details class="a"><summary><b>Q1</b><span>df says the disk is full, but du finds much less data. Why?</span></summary><div class="ans"><p>Most often, a large file was deleted while a program still had it open. The name is gone, so <code>du</code> cannot see it, but the space is not free yet.</p><p>Find it with <code>sudo lsof +L1</code>, then restart or reload that program. Files hidden under a mount point can cause the same difference.</p></div></details>
+  <details class="a"><summary><b>Q2</b><span>Why should /etc/fstab use a UUID instead of a name like /dev/nvme1n1?</span></summary><div class="ans"><p>Device names depend on the order in which disks are found, so they can change after a reboot. The UUID belongs to the filesystem and stays the same. Add <code>nofail</code> so that a missing data disk does not block the boot.</p></div></details>
+  <details class="a"><summary><b>Q3</b><span>What problem does LVM solve, and what are its three layers?</span></summary><div class="ans"><p>LVM lets you grow storage without moving data to a new disk. <b>Physical volumes</b> are the disks, a <b>volume group</b> is the pool made from them, and <b>logical volumes</b> are the slices you format and mount.</p><p>To grow, add a disk with <code>pvcreate</code> and <code>vgextend</code>, then run <code>lvextend -r</code>. Remember that ext4 can be made smaller offline, but shrinking XFS is not a normal option.</p></div></details>
+ </div>
+</div></section>
+
+<nav class="band alt" aria-label="Roadmap pages"><div class="wrap pager">
+ <a class="pg" href="02-networking-commands.html"><span>← Previous</span>Networking Commands</a>
+ <a class="pg mid" href="index.html"><span>Step 3 of 7</span>Back to Roadmap</a>
+ <a class="pg nx" href="04-file-management-commands.html"><span>Next →</span>File Management Commands</a>
+</div></nav>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>Type every command yourself. Reading is not enough.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="index.html">Linux Roadmap</a> · <a href="../">All topics</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre:not(.out)')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>

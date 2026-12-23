@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Roadmap</title>
+<meta name="description" content="A step-by-step Linux roadmap for cloud and DevOps students: 87 commands and topics in 7 categories, from basic commands to shell scripting, with Ubuntu examples and practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap two">
+ <div>
+  <div class="eye">Linux · Student module</div>
+  <h1>Linux Roadmap</h1>
+  <p>Seven steps from your first command to your first safe Bash script. Each step has simple explanations, Ubuntu examples, practice tasks and interview questions.</p>
+  <div class="by">Vignesh Raveendran · AWS &amp; DevOps trainer</div>
+ </div>
+ <svg viewBox="0 0 420 250" role="img" aria-label="A terminal window showing the commands whoami, pwd and echo">
+  <rect x="4" y="4" width="412" height="242" rx="14" fill="#13233d" stroke="#f2a03d" stroke-width="2.5"/>
+  <circle cx="28" cy="27" r="6" fill="#f87171"/><circle cx="48" cy="27" r="6" fill="#f2a03d"/><circle cx="68" cy="27" r="6" fill="#3cc2b5"/>
+  <path d="M4 48 H416" stroke="#2b3d5e" stroke-width="2"/>
+  <g font-family="JetBrains Mono, monospace" font-size="15"><text x="24" y="82" fill="#3cc2b5">$ <tspan fill="#fff">whoami</tspan></text><text x="24" y="106" fill="#9aa9c0">student</text><text x="24" y="138" fill="#3cc2b5">$ <tspan fill="#fff">pwd</tspan></text><text x="24" y="162" fill="#9aa9c0">/home/student/linux-roadmap</text><text x="24" y="194" fill="#3cc2b5">$ <tspan fill="#fff">echo "Step 1 of 7"</tspan></text><text x="24" y="218" fill="#f2a03d">Step 1 of 7</text></g>
+ </svg>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a> <a href="#roadmap">Roadmap</a><a href="#how">How to study</a>
+</div></nav>
+
+<section class="band" id="roadmap"><div class="wrap">
+ <div class="eye">Learning order</div>
+ <h2>Start at step 1 and move forward</h2>
+ <p class="lead">Each step uses what you learned before it. If you already know a topic, try its practice tasks, then move on.</p>
+ <ol class="road">
+  <li><a class="topic hi" href="01-basic-commands.html">
+   <div class="k">Step 1 · 11 topics</div>
+   <h3>Basic Commands</h3>
+   <p>Find your way around the terminal: where you are, who you are, and how to get help.</p>
+   <p class="cl">pwd, ls, cd, clear, history, whoami, uname, date, man, echo, which</p>
+   <span class="go">Start here →</span>
+  </a></li>
+  <li><a class="topic" href="02-networking-commands.html">
+   <div class="k">Step 2 · 11 topics</div>
+   <h3>Networking Commands</h3>
+   <p>Check addresses, routes, ports and DNS, call web servers, and work on remote machines.</p>
+   <p class="cl">ip a, ip route, ping, ss, curl, wget, dig, traceroute, nc, ssh, scp</p>
+   <span class="go">Open step →</span>
+  </a></li>
+  <li><a class="topic" href="03-storage-commands.html">
+   <div class="k">Step 3 · 10 topics</div>
+   <h3>Storage Commands</h3>
+   <p>See what fills a disk, prepare a new one, mount it, and keep it mounted after a reboot.</p>
+   <p class="cl">df, du, lsblk, blkid, mount, umount, fdisk -l, mkfs, /etc/fstab, LVM basics</p>
+   <span class="go">Open step →</span>
+  </a></li>
+  <li><a class="topic" href="04-file-management-commands.html">
+   <div class="k">Step 4 · 14 topics</div>
+   <h3>File Management Commands</h3>
+   <p>Create, copy, move, read, search, pack and sync files with confidence.</p>
+   <p class="cl">touch, mkdir, cp, mv, rm, cat, less, head, tail, find, grep, tar, ln, rsync</p>
+   <span class="go">Open step →</span>
+  </a></li>
+  <li><a class="topic" href="05-permission-management-commands.html">
+   <div class="k">Step 5 · 12 topics</div>
+   <h3>Permission Management Commands</h3>
+   <p>Decide who can read, change or run each file, and manage users and groups safely.</p>
+   <p class="cl">ls -l, chmod, chown, chgrp, umask, id, groups, useradd, usermod, sudo, getfacl, setfacl</p>
+   <span class="go">Open step →</span>
+  </a></li>
+  <li><a class="topic" href="06-process-management-commands.html">
+   <div class="k">Step 6 · 14 topics</div>
+   <h3>Process Management Commands</h3>
+   <p>See what is running, stop it the right way, manage services and read their logs.</p>
+   <p class="cl">ps, top, htop, kill, pkill, jobs, bg, fg, nohup, nice, systemctl, journalctl, free, uptime</p>
+   <span class="go">Open step →</span>
+  </a></li>
+  <li><a class="topic" href="07-advanced-shell-scripting.html">
+   <div class="k">Step 7 · 15 topics</div>
+   <h3>Advanced Commands and Shell Scripting</h3>
+   <p>Combine small commands into powerful one-liners, then turn them into safe Bash scripts.</p>
+   <p class="cl">pipes, redirection, xargs, awk, sed, sort, uniq, cut, cron, variables, if, loops, functions, exit codes, set -euo pipefail</p>
+   <span class="go">Open step →</span>
+  </a></li>
+ </ol>
+</div></section>
+
+<section class="band alt" id="how"><div class="wrap">
+ <div class="eye">How to study</div>
+ <h2>Get the most from each step</h2>
+ <div class="g g3">
+  <div class="card"><div class="k">1 · Practise</div><p>Use an Ubuntu virtual machine, WSL or a small cloud server that you can delete and create again.</p></div>
+  <div class="card"><div class="k">2 · Type</div><p>Type the examples first. Use the Copy button only for long scripts.</p></div>
+  <div class="card"><div class="k">3 · Compare</div><p>Check your result against the sample output. The names, sizes and dates will be different.</p></div>
+  <div class="card"><div class="k">4 · Answer</div><p>Do the 3 tasks and 3 interview questions before you open the answers.</p></div>
+ </div>
+ <div class="danger" role="note"><div class="dl">⚠ Stay safe</div><p>A red box like this marks a command that can delete data or lock you out. Read it before you run the example, and never practise on a real server.</p></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>One step at a time, and a little practice every day.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="../">All topics</a></p>
+</div></footer>
+</body>
+</html>

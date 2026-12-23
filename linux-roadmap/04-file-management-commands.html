@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Management Commands · Linux Roadmap</title>
+<meta name="description" content="File Management Commands for Ubuntu, with simple explanations, examples, sample output, practice tasks and interview questions: touch, mkdir, cp, mv, rm, cat, less, head, tail, find, grep, tar, ln, rsync.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Linux Roadmap · Step 4 of 7</div>
+ <h1>File Management Commands</h1>
+ <p>Create, copy, move, read, search, pack and sync files with confidence.</p>
+ <div class="by">14 topics · Ubuntu · Vignesh Raveendran, AWS &amp; DevOps trainer</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a> <a href="index.html">Roadmap</a> <a href="#touch">touch</a><a href="#mkdir">mkdir</a><a href="#cp">cp</a><a href="#mv">mv</a><a href="#rm">rm</a><a href="#cat">cat</a><a href="#less">less</a><a href="#head">head</a><a href="#tail">tail</a><a href="#find">find</a><a href="#grep">grep</a><a href="#tar">tar</a><a href="#ln">ln</a><a href="#rsync">rsync</a><a href="#practice">Practice</a><a href="#interview">Interview Qs</a>
+</div></nav>
+
+<section class="band" id="commands"><div class="wrap">
+ <div class="eye">Step 4 · Files</div>
+ <h2>Commands, one by one</h2>
+ <p class="lead">Examples are for Ubuntu. Names, IP addresses and output are samples, so yours will look different.</p>
+ <div class="danger" role="note"><div class="dl">⚠ Before you practise</div><p>Some commands on this page can delete data or lock you out: <a href="#rm">rm</a>. Use a test machine, not a real server.</p></div>
+ <article class="cmd" id="touch">
+  <h3>touch</h3>
+  <p class="what">Creates an empty file, or updates the time on an existing file.</p>
+  <div class="syn"><b>Syntax</b><code>touch file...</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Create one empty file</span>
+touch notes.txt</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Create three files at once and list them</span>
+touch app-{1..3}.log
+ls app-*.log</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>app-1.log  app-2.log  app-3.log</code></pre>
+  <div class="note"><b>Tip:</b> <code>touch</code> does not erase a file that already exists. It only changes its modified time.</div>
+ </article>
+ <article class="cmd" id="mkdir">
+  <h3>mkdir</h3>
+  <p class="what">Creates a new directory.</p>
+  <div class="syn"><b>Syntax</b><code>mkdir [-p] [-v] directory...</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Create nested folders and print each one</span>
+mkdir -pv project/src</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Create several folders in one command</span>
+mkdir -p project/{docs,tests,logs}</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>mkdir: created directory 'project'
+mkdir: created directory 'project/src'</code></pre>
+  <div class="note"><b>Tip:</b> Without <code>-p</code>, mkdir fails if the parent folder does not exist. With <code>-p</code>, it also gives no error if the folder is already there, which is useful in scripts.</div>
+ </article>
+ <article class="cmd" id="cp">
+  <h3>cp</h3>
+  <p class="what">Copies files and folders.</p>
+  <div class="syn"><b>Syntax</b><code>cp [-r] [-a] [-i] [-v] source destination</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Make a safe copy before editing</span>
+cp -v app.conf app.conf.bak</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Copy a folder and keep permissions and times</span>
+cp -a site/ site-backup/</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>'app.conf' -&gt; 'app.conf.bak'</code></pre>
+  <div class="note"><b>Tip:</b> <code>cp</code> replaces an existing file without asking. Add <code>-i</code> to be asked first. Folders need <code>-r</code> or <code>-a</code>.</div>
+ </article>
+ <article class="cmd" id="mv">
+  <h3>mv</h3>
+  <p class="what">Moves or renames files and folders.</p>
+  <div class="syn"><b>Syntax</b><code>mv [-i] [-v] source destination</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Rename a file</span>
+mv -v draft.txt final.txt</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Move all .log files, and ask before replacing any</span>
+mkdir -p archive
+mv -i ./*.log archive/</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>renamed 'draft.txt' -&gt; 'final.txt'</code></pre>
+  <div class="note"><b>Tip:</b> If the target folder does not exist, <code>mv file.txt archive</code> renames your file to "archive". End the folder name with <code>/</code> to get an error instead.</div>
+ </article>
+ <article class="cmd" id="rm">
+  <h3>rm</h3>
+  <p class="what">Deletes files and folders permanently.</p>
+  <div class="syn"><b>Syntax</b><code>rm [-i] [-r] [-f] path...</code></div>
+  <div class="danger" role="note"><div class="dl">⚠ Risky command</div><p><b>rm -rf deletes a whole folder without asking, and there is no recycle bin.</b> Run <code>pwd</code> and <code>ls</code> on the exact path first. Never run it on <code>/</code>, <code>~</code> or <code>*</code>. In scripts, an empty variable in <code>rm -rf "$DIR/"</code> becomes <code>rm -rf /</code>, so write <code>"${DIR:?}/"</code>, which stops with an error if DIR is empty.</p></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Ask before deleting</span>
+rm -i old.txt</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Look at the exact folder first, then delete it</span>
+ls -la ./old-build
+rm -rf ./old-build</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>rm: remove regular file 'old.txt'? y</code></pre>
+  <div class="note"><b>Tip:</b> For an empty folder, use <code>rmdir</code>. It refuses to delete a folder that still has files in it.</div>
+ </article>
+ <article class="cmd" id="cat">
+  <h3>cat</h3>
+  <p class="what">Prints the full content of a file.</p>
+  <div class="syn"><b>Syntax</b><code>cat [-n] file...</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Print a file with line numbers</span>
+cat -n hosts.txt</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Join two files into a new one</span>
+cat part1.txt part2.txt &gt; full.txt</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>     1	web01 10.0.1.15
+     2	db01  10.0.2.20</code></pre>
+  <div class="note"><b>Tip:</b> For big files use <code>less</code>. Never write <code>cat a.txt b.txt &gt; a.txt</code>: the shell empties <code>a.txt</code> before cat can read it.</div>
+ </article>
+ <article class="cmd" id="less">
+  <h3>less</h3>
+  <p class="what">Opens a file one screen at a time, so you can scroll and search.</p>
+  <div class="syn"><b>Syntax</b><code>less [+F] file</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Read a big log file</span>
+less /var/log/dpkg.log</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Follow new lines live (Ctrl+C to stop, q to quit)</span>
+less +F /var/log/dpkg.log</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>2026-12-20 06:25:01 startup archives unpack
+2026-12-20 06:25:02 install tree:amd64 &lt;none&gt; 2.1.1-2
+2026-12-20 06:25:02 status half-installed tree:amd64 2.1.1-2
+/var/log/dpkg.log</code></pre>
+  <div class="note"><b>Tip:</b> Useful keys: <code>/word</code> to search, <code>n</code> for next, <code>G</code> for the end, <code>g</code> for the start, <code>q</code> to quit.</div>
+ </article>
+ <article class="cmd" id="head">
+  <h3>head</h3>
+  <p class="what">Shows the first lines of a file.</p>
+  <div class="syn"><b>Syntax</b><code>head [-n lines] file</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># First 3 lines</span>
+head -n 3 /etc/passwd</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># See only the first lines of a long result</span>
+ls -lt /etc | head -n 5</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin</code></pre>
+  <div class="note"><b>Tip:</b> Without <code>-n</code>, you get 10 lines. <code>head -n -5 file</code> means everything except the last 5 lines.</div>
+ </article>
+ <article class="cmd" id="tail">
+  <h3>tail</h3>
+  <p class="what">Shows the last lines of a file, and can follow it live.</p>
+  <div class="syn"><b>Syntax</b><code>tail [-n lines] [-f | -F] file</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Last 2 lines</span>
+tail -n 2 app.log</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Watch new lines as they arrive (Ctrl+C to stop)</span>
+tail -F app.log</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>2026-12-22 10:31:07 INFO  request finished id=1042 status=200
+2026-12-22 10:31:09 ERROR database timeout id=1043</code></pre>
+  <div class="note"><b>Tip:</b> Use <code>-F</code> instead of <code>-f</code> for log files. When the log is rotated, <code>-F</code> moves to the new file, but <code>-f</code> keeps watching the old one.</div>
+ </article>
+ <article class="cmd" id="find">
+  <h3>find</h3>
+  <p class="what">Searches for files by name, size, age or type.</p>
+  <div class="syn"><b>Syntax</b><code>find path [tests] [action]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Log files bigger than 10 MB</span>
+sudo find /var/log -type f -name "*.log" -size +10M</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Files changed in the last 24 hours in this folder</span>
+find . -type f -mtime -1</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>/var/log/nginx/access.log
+/var/log/app/worker.log</code></pre>
+  <div class="note"><b>Tip:</b> Put quotes around <code>"*.log"</code>, or the shell may expand it before find runs. If you plan to use <code>-delete</code>, run the same command without it first and read the list.</div>
+ </article>
+ <article class="cmd" id="grep">
+  <h3>grep</h3>
+  <p class="what">Finds lines that match a word or pattern.</p>
+  <div class="syn"><b>Syntax</b><code>grep [-i] [-r] [-n] [-v] pattern file...</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Search a folder and show file names and line numbers</span>
+grep -rn "timeout" ./config/</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Count lines with "error", in capital or small letters</span>
+grep -ic "error" app.log</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>./config/app.conf:14:db_timeout=30
+./config/proxy.conf:8:read_timeout=60</code></pre>
+  <div class="note"><b>Tip:</b> <code>-v</code> shows lines that do not match. <code>-c</code> counts matching lines, not matches: two matches on one line count as one.</div>
+ </article>
+ <article class="cmd" id="tar">
+  <h3>tar</h3>
+  <p class="what">Packs many files into one archive, and unpacks it again.</p>
+  <div class="syn"><b>Syntax</b><code>tar -czf archive.tar.gz path   |   tar -xzf archive.tar.gz [-C folder]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Create a compressed archive and list each file</span>
+tar -czvf site.tar.gz site/</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Unpack it into another folder</span>
+mkdir -p /tmp/restore
+tar -xzf site.tar.gz -C /tmp/restore</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>site/
+site/index.html
+site/css/
+site/css/main.css</code></pre>
+  <div class="note"><b>Tip:</b> Remember it as <b>c</b>reate, e<b>x</b>tract, lis<b>t</b>. Run <code>tar -tzf file.tar.gz</code> to look inside before unpacking, because tar replaces files that have the same name.</div>
+ </article>
+ <article class="cmd" id="ln">
+  <h3>ln</h3>
+  <p class="what">Creates a link, which is a second name for a file or folder.</p>
+  <div class="syn"><b>Syntax</b><code>ln [-s] target link-name</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Symbolic link: "current" points to version 2</span>
+ln -s releases/v2 current
+ls -l current</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Hard link: two names for the same data</span>
+ln notes.txt notes-hard.txt</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>lrwxrwxrwx 1 student student 11 Dec 22 10:05 current -&gt; releases/v2</code></pre>
+  <div class="note"><b>Tip:</b> The order is the same as <code>cp</code>: the existing item first, the new name second. To change a link to a folder, use <code>ln -sfn releases/v3 current</code>.</div>
+ </article>
+ <article class="cmd" id="rsync">
+  <h3>rsync</h3>
+  <p class="what">Copies only the differences between two folders, locally or over SSH.</p>
+  <div class="syn"><b>Syntax</b><code>rsync [-a] [-v] [-n] [--delete] source/ destination/</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Send a folder to a server</span>
+rsync -avh site/ student@192.0.2.10:/srv/site/</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Dry run: show what would change, but change nothing</span>
+rsync -avn --delete site/ backup/</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>sending incremental file list
+deleting old.html
+./
+index.html
+css/
+css/main.css
+
+sent 148 bytes  received 30 bytes  356.00 bytes/sec
+total size is 4,210  speedup is 23.65 (DRY RUN)</code></pre>
+  <div class="note"><b>Tip:</b> The slash matters: <code>site/</code> copies what is inside the folder, <code>site</code> copies the folder itself. <code>--delete</code> removes files from the destination, so always try it with <code>-n</code> first.</div>
+ </article>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+ <div class="eye">Practice time</div>
+ <h2>Try these yourself</h2>
+ <p class="lead">Write your own answer first, then open the card to compare.</p>
+ <div class="iq">
+  <details class="a"><summary><b>P1</b><span>Create five empty files in a folder called demo, pack them into demo.tar.gz, and list the archive without unpacking it.</span></summary><div class="ans"><p><code>{1..5}</code> makes the five names for you.</p>
+<pre><code><span class="c"># Create, pack, list</span>
+mkdir -p demo
+touch demo/file-{1..5}.txt
+tar -czf demo.tar.gz demo/
+tar -tzf demo.tar.gz</code></pre>
+</div></details>
+  <details class="a"><summary><b>P2</b><span>List all files in /var/log that are bigger than 50 MB, with their sizes.</span></summary><div class="ans"><p><code>-exec ... {} +</code> passes all the results to one <code>ls</code> command. No output means there are no files that big.</p>
+<pre><code><span class="c"># Find big files and show their sizes</span>
+sudo find /var/log -type f -size +50M -exec ls -lh {} +</code></pre>
+</div></details>
+  <details class="a"><summary><b>P3</b><span>Watch app.log live, but show only the lines with ERROR.</span></summary><div class="ans"><p><code>--line-buffered</code> makes grep print each line at once, which matters if you add another pipe after it.</p>
+<pre><code><span class="c"># Follow the log and filter it</span>
+tail -F app.log | grep --line-buffered "ERROR"</code></pre>
+</div></details>
+ </div>
+</div></section>
+
+<section class="band" id="interview"><div class="wrap">
+ <div class="eye">Interview prep</div>
+ <h2>Interview questions</h2>
+ <p class="lead">Say your answer out loud before you open it.</p>
+ <div class="iq">
+  <details class="a"><summary><b>Q1</b><span>What is the difference between a hard link and a symbolic link?</span></summary><div class="ans"><p>A <b>hard link</b> is another name for the same data (the same inode). It still works if the first name is deleted, but it cannot cross filesystems, and you cannot normally make one for a folder.</p><p>A <b>symbolic link</b> is a small file that stores a path. It can point to folders and other filesystems, but it breaks if the target is moved or deleted.</p></div></details>
+  <details class="a"><summary><b>Q2</b><span>When would you choose rsync instead of scp?</span></summary><div class="ans"><p>Use <code>rsync</code> for big folders, repeated copies or a weak network. It sends only what changed, keeps permissions with <code>-a</code>, can continue partial files with <code>--partial</code>, and has a dry run. <code>scp</code> is fine for one quick file.</p></div></details>
+  <details class="a"><summary><b>Q3</b><span>Why is moving a 20 GB file sometimes instant and sometimes slow?</span></summary><div class="ans"><p>On the <b>same filesystem</b>, <code>mv</code> only changes the name entry, so no data moves. Between <b>different filesystems</b>, it must copy all the data and then delete the original. Check with <code>df file target-folder</code>.</p></div></details>
+ </div>
+</div></section>
+
+<nav class="band alt" aria-label="Roadmap pages"><div class="wrap pager">
+ <a class="pg" href="03-storage-commands.html"><span>← Previous</span>Storage Commands</a>
+ <a class="pg mid" href="index.html"><span>Step 4 of 7</span>Back to Roadmap</a>
+ <a class="pg nx" href="05-permission-management-commands.html"><span>Next →</span>Permission Management Commands</a>
+</div></nav>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>Type every command yourself. Reading is not enough.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="index.html">Linux Roadmap</a> · <a href="../">All topics</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre:not(.out)')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>

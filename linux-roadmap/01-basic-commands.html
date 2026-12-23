@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basic Commands · Linux Roadmap</title>
+<meta name="description" content="Basic Commands for Ubuntu, with simple explanations, examples, sample output, practice tasks and interview questions: pwd, ls, cd, clear, history, whoami, uname, date, man, echo, which.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Linux Roadmap · Step 1 of 7</div>
+ <h1>Basic Commands</h1>
+ <p>Find your way around the terminal: where you are, who you are, and how to get help.</p>
+ <div class="by">11 topics · Ubuntu · Vignesh Raveendran, AWS &amp; DevOps trainer</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a> <a href="index.html">Roadmap</a> <a href="#pwd">pwd</a><a href="#ls">ls</a><a href="#cd">cd</a><a href="#clear">clear</a><a href="#history">history</a><a href="#whoami">whoami</a><a href="#uname">uname</a><a href="#date">date</a><a href="#man">man</a><a href="#echo">echo</a><a href="#which">which</a><a href="#practice">Practice</a><a href="#interview">Interview Qs</a>
+</div></nav>
+
+<section class="band" id="commands"><div class="wrap">
+ <div class="eye">Step 1 · Basics</div>
+ <h2>Commands, one by one</h2>
+ <p class="lead">Examples are for Ubuntu. Names, IP addresses and output are samples, so yours will look different.</p>
+ <article class="cmd" id="pwd">
+  <h3>pwd</h3>
+  <p class="what">Prints the full path of the folder you are in now.</p>
+  <div class="syn"><b>Syntax</b><code>pwd [-P]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Where am I?</span>
+pwd</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Show the real path if you entered through a symbolic link</span>
+pwd -P</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>/home/student/projects</code></pre>
+  <div class="note"><b>Tip:</b> Run <code>pwd</code> before any command that deletes or moves files. Being in the wrong folder is one of the most common beginner mistakes.</div>
+ </article>
+ <article class="cmd" id="ls">
+  <h3>ls</h3>
+  <p class="what">Lists the files and folders inside a directory.</p>
+  <div class="syn"><b>Syntax</b><code>ls [options] [path]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Long list with sizes that are easy to read</span>
+ls -lh /var/log</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Include hidden files, newest first</span>
+ls -lat</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>total 1.1M
+drwxr-xr-x 2 root   root 4.0K Dec 20 06:25 apt
+-rw-r----- 1 syslog adm   96K Dec 22 09:14 auth.log
+-rw-r--r-- 1 root   root 480K Dec 20 06:25 dpkg.log
+-rw-r----- 1 syslog adm  512K Dec 22 09:17 syslog</code></pre>
+  <div class="note"><b>Tip:</b> Files that start with a dot, such as <code>.bashrc</code>, are hidden. If a file seems to be missing, try <code>ls -a</code> first.</div>
+ </article>
+ <article class="cmd" id="cd">
+  <h3>cd</h3>
+  <p class="what">Moves you into another directory.</p>
+  <div class="syn"><b>Syntax</b><code>cd [directory]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Go to the log folder and confirm</span>
+cd /var/log
+pwd</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Jump back to the previous folder, then go home</span>
+cd -
+cd ~</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>/var/log</code></pre>
+  <div class="note"><b>Tip:</b> <code>cd</code> with nothing after it takes you home. Put quotes around names with spaces: <code>cd "My Files"</code>.</div>
+ </article>
+ <article class="cmd" id="clear">
+  <h3>clear</h3>
+  <p class="what">Cleans the terminal screen so you can start fresh.</p>
+  <div class="syn"><b>Syntax</b><code>clear [-x]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Clear the screen</span>
+clear</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Clear the screen but keep the scroll-back text</span>
+clear -x</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>student@web01:~$</code></pre>
+  <div class="note"><b>Tip:</b> <code>Ctrl + L</code> is the faster shortcut. Clearing the screen does not delete your command history.</div>
+ </article>
+ <article class="cmd" id="history">
+  <h3>history</h3>
+  <p class="what">Shows the commands you ran earlier.</p>
+  <div class="syn"><b>Syntax</b><code>history [number]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Show the last 4 commands</span>
+history 4</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Find an old command that used apt</span>
+history | grep "apt"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>  211  cd /var/log
+  212  ls -lh
+  213  df -h
+  214  history 4</code></pre>
+  <div class="note"><b>Tip:</b> Never type a password directly in a command, because it is saved in your history. Let the program ask for it. Press <code>Ctrl + R</code> to search old commands.</div>
+ </article>
+ <article class="cmd" id="whoami">
+  <h3>whoami</h3>
+  <p class="what">Prints the name of the user you are working as.</p>
+  <div class="syn"><b>Syntax</b><code>whoami</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Which user am I?</span>
+whoami</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Which user does sudo run commands as?</span>
+sudo whoami</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>student</code></pre>
+  <div class="note"><b>Tip:</b> If you get "Permission denied", check <code>whoami</code> first. You may be logged in as a different user than you think.</div>
+ </article>
+ <article class="cmd" id="uname">
+  <h3>uname</h3>
+  <p class="what">Shows information about the kernel and the machine.</p>
+  <div class="syn"><b>Syntax</b><code>uname [options]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Kernel version only</span>
+uname -r</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># CPU type: x86_64 (Intel/AMD) or aarch64 (ARM)</span>
+uname -m</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>6.8.0-49-generic</code></pre>
+  <div class="note"><b>Tip:</b> <code>uname</code> shows the kernel version, not the Ubuntu version. For Ubuntu, run <code>cat /etc/os-release</code>.</div>
+ </article>
+ <article class="cmd" id="date">
+  <h3>date</h3>
+  <p class="what">Shows the current date and time, in any format you want.</p>
+  <div class="syn"><b>Syntax</b><code>date [+format]</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Year-month-day and time</span>
+date "+%Y-%m-%d %H:%M:%S"</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Build a file name that contains today's date</span>
+echo "backup-$(date +%F).tar.gz"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>2026-12-22 10:15:42</code></pre>
+  <div class="note"><b>Tip:</b> Most cloud servers use UTC, so log times may not match your watch. Use <code>date -u</code> to see UTC on any machine.</div>
+ </article>
+ <article class="cmd" id="man">
+  <h3>man</h3>
+  <p class="what">Opens the built-in manual for a command.</p>
+  <div class="syn"><b>Syntax</b><code>man [section] command</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Read the manual for ls (press q to quit)</span>
+man ls</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Search the manuals when you do not know the command name</span>
+man -k "copy files"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 2)</span></div>
+<pre class="out" tabindex="0"><code>cp (1)               - copy files and directories
+install (1)          - copy files and set attributes</code></pre>
+  <div class="note"><b>Tip:</b> Inside a manual, type <code>/word</code> to search and <code>n</code> for the next match. For a quick look, try <code>ls --help</code>.</div>
+ </article>
+ <article class="cmd" id="echo">
+  <h3>echo</h3>
+  <p class="what">Prints text or the value of a variable.</p>
+  <div class="syn"><b>Syntax</b><code>echo [-n] [-e] text</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Print a message with a variable</span>
+echo "Hello, $USER"</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Use \t for a tab and \n for a new line</span>
+echo -e "Name:\tweb01\nRole:\ttraining"</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>Hello, student</code></pre>
+  <div class="note"><b>Tip:</b> Double quotes replace <code>$USER</code> with its value. Single quotes print it exactly as typed: <code>echo '$USER'</code> prints <code>$USER</code>.</div>
+ </article>
+ <article class="cmd" id="which">
+  <h3>which</h3>
+  <p class="what">Shows the location of the program that runs when you type a command.</p>
+  <div class="syn"><b>Syntax</b><code>which [-a] command</code></div>
+  <div class="g g2">
+   <div><div class="lbl">Example 1</div>
+<pre><code><span class="c"># Where is python3?</span>
+which python3</code></pre></div>
+   <div><div class="lbl">Example 2</div>
+<pre><code><span class="c"># Show every match in your PATH, not only the first</span>
+which -a python3</code></pre></div>
+  </div>
+  <div class="lbl">Sample output <span>(example 1)</span></div>
+<pre class="out" tabindex="0"><code>/usr/bin/python3</code></pre>
+  <div class="note"><b>Tip:</b> <code>which</code> only finds program files. For aliases and shell built-ins such as <code>cd</code>, use <code>type cd</code>.</div>
+ </article>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+ <div class="eye">Practice time</div>
+ <h2>Try these yourself</h2>
+ <p class="lead">Write your own answer first, then open the card to compare.</p>
+ <div class="iq">
+  <details class="a"><summary><b>P1</b><span>Print your username, kernel version and today's date on one line.</span></summary><div class="ans"><p>Put each command inside <code>$( )</code> so that echo prints its result.</p>
+<pre><code><span class="c"># Three commands inside one echo</span>
+echo "$(whoami) | $(uname -r) | $(date +%F)"</code></pre>
+</div></details>
+  <details class="a"><summary><b>P2</b><span>Go to /etc, list the 5 most recently changed items, then return to the folder you came from.</span></summary><div class="ans"><p><code>ls -lt</code> prints a "total" line first, so ask <code>head</code> for 6 lines.</p>
+<pre><code><span class="c"># Go, look, and come back</span>
+cd /etc
+ls -lt | head -n 6
+cd -</code></pre>
+</div></details>
+  <details class="a"><summary><b>P3</b><span>Find out if cd and python3 are shell built-ins or program files.</span></summary><div class="ans"><p><code>type</code> answers for both. You should see that <code>cd</code> is a shell builtin and <code>python3</code> is a file such as <code>/usr/bin/python3</code>.</p>
+<pre><code><span class="c"># Ask the shell what each name is</span>
+type cd python3</code></pre>
+</div></details>
+ </div>
+</div></section>
+
+<section class="band" id="interview"><div class="wrap">
+ <div class="eye">Interview prep</div>
+ <h2>Interview questions</h2>
+ <p class="lead">Say your answer out loud before you open it.</p>
+ <div class="iq">
+  <details class="a"><summary><b>Q1</b><span>What is the difference between an absolute path and a relative path?</span></summary><div class="ans"><p>An <b>absolute</b> path starts from <code>/</code> and works from anywhere, for example <code>/var/log/syslog</code>. A <b>relative</b> path starts from your current folder, for example <code>../log/syslog</code>.</p><p>Scripts and cron jobs should use absolute paths, because you cannot be sure which folder they start in.</p></div></details>
+  <details class="a"><summary><b>Q2</b><span>You installed a new version of a tool, but the old version still runs. Why?</span></summary><div class="ans"><p>The shell searches the folders in <code>$PATH</code> from left to right and runs the first match. The old version is probably in an earlier folder.</p><p>Check with <code>which -a tool</code> and <code>echo "$PATH"</code>. Bash also remembers locations, so run <code>hash -r</code> or open a new terminal.</p></div></details>
+  <details class="a"><summary><b>Q3</b><span>You are on a server with no internet and do not know a command. How do you learn it?</span></summary><div class="ans"><p>Start with <code>command --help</code> for a quick view, then <code>man command</code> for details. If you do not know the name, search with <code>man -k keyword</code>. For shell built-ins, use <code>help cd</code>.</p></div></details>
+ </div>
+</div></section>
+
+<nav class="band alt" aria-label="Roadmap pages"><div class="wrap pager">
+ <a class="pg" href="index.html"><span>← Previous</span>Roadmap overview</a>
+ <a class="pg mid" href="index.html"><span>Step 1 of 7</span>Back to Roadmap</a>
+ <a class="pg nx" href="02-networking-commands.html"><span>Next →</span>Networking Commands</a>
+</div></nav>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>Type every command yourself. Reading is not enough.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="index.html">Linux Roadmap</a> · <a href="../">All topics</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre:not(.out)')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>
