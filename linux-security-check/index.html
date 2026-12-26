@@ -108,7 +108,25 @@ footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin
 uname -r</code></pre>
   <div class="lbl">Sample output</div>
 <pre class="out" tabindex="0"><code>6.8.0-100-generic</code></pre>
-  <div class="note"><b>Next:</b> compare it with the fixed version on the <a href="https://ubuntu.com/security/CVE-2026-145930">Ubuntu page for Dirty Wrap</a>.</div>
+  <h4 style="font:600 19px/1.2 'Space Grotesk',Inter,sans-serif;margin:20px 0 8px">How to compare it with the Ubuntu page</h4>
+<pre><code><span class="c"># Your Ubuntu version, for example 24.04</span>
+lsb_release -rs
+<span class="c"># Your running kernel</span>
+uname -r</code></pre>
+  <ol style="margin:0 0 14px;padding-left:1.4em">
+   <li>Search Google for <code>CVE-2026-145930 Ubuntu</code> and open the ubuntu.com result. Or open the <a href="https://ubuntu.com/security/cves" style="color:var(--teal);font-weight:600">Ubuntu CVE search page</a>, paste the number and click Search. <a href="https://ubuntu.com/security/CVE-2026-145930" style="color:var(--teal);font-weight:600">Direct link</a>.</li>
+   <li>Go to the <b>Status</b> table and find your Ubuntu version.</li>
+   <li>Find your package. If <code>uname -r</code> ends with <code>generic</code>, look at <code>linux</code>. If it ends with <code>aws</code> (EC2), look at <code>linux-aws</code>. If it ends with <code>azure</code>, look at <code>linux-azure</code>.</li>
+   <li>Read the status with this table.</li>
+  </ol>
+  <div class="tw" tabindex="0"><table>
+   <tr><th>Status</th><th>Meaning</th><th>What to do</th></tr>
+   <tr><td>Vulnerable</td><td>No fixed kernel yet</td><td>Check the page again later</td></tr>
+   <tr><td>Fixed, with a version</td><td>The fix is out</td><td>If your kernel is older than that version, update and reboot</td></tr>
+   <tr><td>Not affected</td><td>This bug is not in your kernel</td><td>Nothing for this bug</td></tr>
+  </table></div>
+  <div class="note"><b>Example:</b> the fix for Ubuntu 26.04 is planned in <code>7.0.0-60.60</code>. If <code>uname -r</code> shows <code>7.0.0-48-generic</code>, then 48 is lower than 60, so that kernel is older and needs the update.</div>
+  <div class="note"><b>Numbers look very different?</b> You may have a newer kernel series on an older Ubuntu. Look for a package with your series in its name, such as <code>linux-hwe-6.8</code> or <code>linux-aws-6.8</code>.</div>
  </article>
  <article class="cmd" id="tls">
   <div class="eye">Check 2 · Check the weak door</div>
@@ -139,6 +157,12 @@ ls /var/run/reboot-required</code></pre>
   <div class="lbl">Sample output</div>
 <pre class="out" tabindex="0"><code>/var/run/reboot-required</code></pre>
   <div class="note"><b>Remember:</b> after a kernel update, the old kernel keeps running until you reboot. "No such file or directory" means no reboot is pending.</div>
+  <h4 style="font:600 19px/1.2 'Space Grotesk',Inter,sans-serif;margin:20px 0 8px">Installed is not the same as running</h4>
+<pre><code><span class="c"># The kernel that is running now</span>
+uname -r
+<span class="c"># The kernels that are installed</span>
+dpkg -l | grep linux-image</code></pre>
+  <div class="note"><b>Common mistake:</b> the update is installed, but nobody rebooted. If the newest installed kernel is higher than <code>uname -r</code>, the server is still running the old kernel.</div>
  </article>
 </div></section>
 
