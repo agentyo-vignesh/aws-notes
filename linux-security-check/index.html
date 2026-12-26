@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is your Linux server safe? 4 checks · Vignesh Raveendran</title>
+<meta name="description" content="Dirty Wrap (CVE-2026-145930) and the anacron backdoor (CVE-2026-159651) explained simply, with 4 commands to check your Ubuntu server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0c1422);--card:light-dark(#fff,#142036);--ink:light-dark(#1b2230,#e7ecf4);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#e4e1db,#26344f);--navy:#0f1d33;--or:light-dark(#d97a06,#f2a03d);--peach:light-dark(#fdf1e2,#2a2216);--teal:light-dark(#127a72,#3cc2b5);--bbg:light-dark(#e9eef9,#18223d);--bline:light-dark(#9fb2e0,#3a4f86);--red:light-dark(#c81e1e,#f87171);--rbg:light-dark(#fdecec,#351719)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin:6px 0 18px}h3{font-size:21px;margin:0 0 8px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--bbg);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--card)}.wrap{max-width:1180px;margin:0 auto}
+.eye{color:var(--or);font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lead{color:var(--mut);max-width:48em;margin:0 0 18px}
+.hero{background:var(--navy);color:#fff}.hero h1{font-size:clamp(36px,6vw,64px);margin:14px 0 18px}.hero p{color:#c6d0e0;font-size:18px;max-width:36em;margin:0}.hero .by{margin-top:26px;color:#8d9ab0;font-size:14px}
+.hero .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.hero svg{width:100%;height:auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--peach)}
+.g{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.k{font:600 13px "JetBrains Mono",monospace;color:var(--or)}
+.road{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.topic{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .15s,border-color .15s}
+a.topic:hover,a.topic:focus-visible{border-color:var(--or);transform:translateY(-2px);outline:none}
+a.topic.hi{background:var(--peach);border-color:var(--or)}
+.topic h3{font-size:24px;margin:8px 0}.topic p{margin:0;color:var(--mut);font-size:15px}.topic .cl{margin-top:10px;font:13px/1.6 "JetBrains Mono",monospace}
+.topic .go{display:inline-block;margin-top:14px;font-weight:600;color:var(--or)}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin:18px 0}
+.cmd h3{font:600 24px/1.2 "JetBrains Mono",monospace;color:var(--or)}.cmd .what{margin:0 0 12px;font-size:17px}
+.syn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px}.syn b,.lbl{font:600 13px "Space Grotesk",sans-serif;color:var(--mut)}.syn code{font-size:14px;padding:4px 10px}
+.lbl{margin-top:4px}.lbl span{font-weight:500}
+.note{background:var(--peach);border-left:4px solid var(--or);border-radius:8px;padding:12px 16px;margin:16px 0 0;font-size:15px}
+.danger{background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}.danger p{margin:4px 0 0}.danger .dl{font-weight:700;color:var(--red)}.danger a{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+pre{position:relative;background:#0f1726;color:#dbe4f0;border-radius:12px;padding:44px 18px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0 14px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;color:#e6edf7;overflow-wrap:normal}pre ::selection{background:#3b5b8f;color:#fff}pre .c{color:#9aa9c0}
+pre.out{background:var(--bbg);border:1px dashed var(--bline);padding:14px 18px}pre.out code{color:var(--ink)}
+.cp{position:absolute;top:8px;right:8px;background:#26334b;color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.cp:focus-visible,summary:focus-visible,.nav a:focus-visible,.pg:focus-visible,pre:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.iq{display:grid;gap:10px}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}.alt details.a{background:var(--bg)}
+details.a[open]{border-color:var(--or)}
+details.a summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+details.a summary::-webkit-details-marker{display:none}
+details.a summary b{flex:none;font:700 14px/1.8 "JetBrains Mono",monospace;color:var(--or);min-width:2.6em}
+details.a summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:13px;color:var(--teal)}
+details.a[open] summary::after{content:"Hide"}
+details.a .ans{padding:0 0 16px 3.4em;font-size:15px}details.a .ans>p{margin:0 0 8px}
+.pager{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pg{display:block;text-decoration:none;color:var(--ink);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}.pg span{display:block;font-size:13px;color:var(--or)}.pg:hover{border-color:var(--or)}.pg.mid{text-align:center}.pg.nx{text-align:right}
+footer{background:var(--navy);color:#c6d0e0}footer h2{color:#fff}footer p{margin:0}footer a{color:#f2a03d}
+@media(min-width:700px){.nav .scroll{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px;padding-block:6px}.nav a{padding:6px 12px;min-height:38px}}
+@media(max-width:760px){.hero .two{grid-template-columns:1fr}.pager{grid-template-columns:1fr}.pg.mid,.pg.nx{text-align:left}}
+@media(max-width:600px){html{scroll-padding-top:76px}details.a .ans{padding-left:0}pre{padding-inline:14px}pre.out{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.note a,td a{color:var(--teal);font-weight:600}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="eye">Security · Server First Aid</div>
+ <h1>Is your Linux server safe?</h1>
+ <p>Two security problems from December 2026, explained with a simple story, and 4 commands to check your Ubuntu server.</p>
+ <div class="by">Status checked on 26 December 2026 · Vignesh Raveendran, AWS &amp; DevOps trainer</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="../">← All topics</a><a href="#story">The story</a><a href="#checks">4 checks</a><a href="#fix">What to do</a><a href="#interview">Interview Qs</a>
+</div></nav>
+
+<section class="band" id="story"><div class="wrap">
+ <div class="eye">The story</div>
+ <h2>A thief enters your house</h2>
+ <p class="lead">Your money is safe in a locker. But this thief can make his own key.</p>
+ <div class="g g3">
+  <div class="card"><div class="k">The house</div><h3>Your server</h3><p>It runs your apps and keeps your data.</p></div>
+  <div class="card"><div class="k">The open window</div><h3>A hacked app</h3><p>The attacker needs some access first. One hacked app is enough.</p></div>
+  <div class="card"><div class="k">The locker key</div><h3>Dirty Wrap</h3><p>A kernel bug that turns a normal user into root. Root controls everything.</p></div>
+  <div class="card"><div class="k">The secret door</div><h3>Anacron backdoor</h3><p>Hidden code that someone put inside a real package. It runs as root.</p></div>
+ </div>
+ <div class="tw" tabindex="0"><table>
+  <tr><th>Problem</th><th>Ubuntu 22.04, 24.04</th><th>Ubuntu 26.04 LTS</th><th>Ubuntu 26.10</th></tr>
+  <tr><td><a href="https://ubuntu.com/security/CVE-2026-145930">Dirty Wrap</a><br>CVE-2026-145930</td><td>Vulnerable, no fix yet</td><td>Vulnerable, fix in progress</td><td>Vulnerable, fix in progress</td></tr>
+  <tr><td><a href="https://ubuntu.com/security/CVE-2026-159651">Anacron backdoor</a><br>CVE-2026-159651</td><td>Not affected</td><td>Not affected</td><td>Fixed in 2.3-50ubuntu1.1</td></tr>
+ </table></div>
+ <p class="lead">This table is from 26 December 2026 and it will change. Open the Ubuntu links for today's status.</p>
+</div></section>
+
+<section class="band alt" id="checks"><div class="wrap">
+ <div class="eye">Check your house</div>
+ <h2>4 commands to run</h2>
+ <p class="lead">These commands only read information. They change nothing. Output is a sample, so yours will look different.</p>
+ <article class="cmd" id="kernel">
+  <div class="eye">Check 1 · Check your lock</div>
+  <h3 style="margin-top:10px">uname -r</h3>
+  <p class="what">Shows the kernel you are running right now. The kernel is the engine of Linux.</p>
+<pre><code><span class="c"># Which kernel is running now?</span>
+uname -r</code></pre>
+  <div class="lbl">Sample output</div>
+<pre class="out" tabindex="0"><code>6.8.0-100-generic</code></pre>
+  <div class="note"><b>Next:</b> compare it with the fixed version on the <a href="https://ubuntu.com/security/CVE-2026-145930">Ubuntu page for Dirty Wrap</a>.</div>
+ </article>
+ <article class="cmd" id="tls">
+  <div class="eye">Check 2 · Check the weak door</div>
+  <h3 style="margin-top:10px">lsmod | grep tls</h3>
+  <p class="what">Lists the loaded kernel modules and keeps only the lines with <code>tls</code>. The Dirty Wrap bug is in this module.</p>
+<pre><code><span class="c"># Is the tls module loaded?</span>
+lsmod | grep tls</code></pre>
+  <div class="lbl">Sample output</div>
+<pre class="out" tabindex="0"><code>tls                   155648  0</code></pre>
+  <div class="note"><b>Careful:</b> no output does not mean you are safe. Linux can load the module later, when something needs it. You still need the kernel update.</div>
+ </article>
+ <article class="cmd" id="anacron">
+  <div class="eye">Check 3 · Look for a secret door</div>
+  <h3 style="margin-top:10px">dpkg -l anacron</h3>
+  <p class="what">Shows if anacron is installed, and which version. Anacron runs scheduled jobs that were missed while the machine was off.</p>
+<pre><code><span class="c"># Is anacron installed, and which version?</span>
+dpkg -l anacron</code></pre>
+  <div class="lbl">Sample output</div>
+<pre class="out" tabindex="0"><code>ii  anacron  2.3-50ubuntu1.1  amd64  cron-like program that doesn't go by time</code></pre>
+  <div class="note"><b>On Ubuntu 26.10:</b> <code>2.3-50ubuntu1</code> has the backdoor. <code>2.3-50ubuntu1.1</code> is fixed. LTS releases are not affected. Source: <a href="https://ubuntu.com/security/CVE-2026-159651">Ubuntu</a>.</div>
+ </article>
+ <article class="cmd" id="reboot">
+  <div class="eye">Check 4 · Is the new lock fitted?</div>
+  <h3 style="margin-top:10px">ls /var/run/reboot-required</h3>
+  <p class="what">Ubuntu creates this file when an update needs a reboot.</p>
+<pre><code><span class="c"># Is a reboot pending?</span>
+ls /var/run/reboot-required</code></pre>
+  <div class="lbl">Sample output</div>
+<pre class="out" tabindex="0"><code>/var/run/reboot-required</code></pre>
+  <div class="note"><b>Remember:</b> after a kernel update, the old kernel keeps running until you reboot. "No such file or directory" means no reboot is pending.</div>
+ </article>
+</div></section>
+
+<section class="band" id="fix"><div class="wrap">
+ <div class="eye">What to do</div>
+ <h2>Update, then reboot</h2>
+ <p class="lead">Run this when the fixed kernel for your release is out. A reboot stops your apps for a short time, so plan it.</p>
+<pre><code><span class="c"># Get the latest package list</span>
+sudo apt update
+<span class="c"># Install updates, including new kernels</span>
+sudo apt full-upgrade
+<span class="c"># Start the new kernel</span>
+sudo reboot
+<span class="c"># After login: confirm the new version</span>
+uname -r</code></pre>
+ <div class="danger"><div class="dl">Waiting for the fix?</div><p>Ubuntu lists a temporary step: block the <code>tls</code> module. It also removes the network bonding module, so it can cut the network on servers that use bonding. Read the <a href="https://ubuntu.com/security/CVE-2026-145930">Ubuntu page</a> and test on a practice server first.</p></div>
+</div></section>
+
+<section class="band alt" id="interview"><div class="wrap">
+ <div class="eye">Interview prep</div>
+ <h2>Interview questions</h2>
+ <p class="lead">Say your answer out loud before you open it.</p>
+ <div class="iq">
+  <details class="a"><summary><b>Q1</b><span>What is privilege escalation?</span></summary><div class="ans"><p>A user gets more power than they should have. In Dirty Wrap, a normal user becomes root. It is "local" because the attacker must already be able to run code on the machine.</p></div></details>
+  <details class="a"><summary><b>Q2</b><span>You installed a kernel update. Is the server safe now?</span></summary><div class="ans"><p>Not yet. The old kernel runs until you reboot. Check <code>uname -r</code> after the reboot to confirm the new version.</p></div></details>
+  <details class="a"><summary><b>Q3</b><span>What is the difference between a vulnerability and a backdoor?</span></summary><div class="ans"><p><b>Vulnerability:</b> a mistake in the code that an attacker can use. <b>Backdoor:</b> hidden access that someone added on purpose.</p></div></details>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <div class="eye">Keep practising</div>
+ <h2>Check one server today.</h2>
+ <p>Vignesh Raveendran · AWS &amp; DevOps trainer · <a href="../linux-roadmap/">Linux Roadmap</a> · <a href="../">All topics</a></p>
+</div></footer>
+
+<script>
+{
+ for (const pre of document.querySelectorAll('pre:not(.out)')) {
+  const b = document.createElement('button');
+  b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); b.textContent = 'Copied'; }
+   catch (e) { b.textContent = 'Select & copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+  pre.appendChild(b);
+ }
+}
+</script>
+</body>
+</html>
